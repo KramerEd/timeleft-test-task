@@ -6,7 +6,7 @@ Terms in capitals (Event, Feed, Zone, Status, Availability, Summary) come from [
 
 ## Run the project
 
-The app is a native build made with Expo CNG. **It does not run in Expo Go**, because the intro uses React Native Skia.
+The app is a native build made with Expo CNG. It is built and tested as a native build; **it is not tested in Expo Go**.
 
 Prerequisites:
 
@@ -77,7 +77,7 @@ With a hard stop at 2 hours I would cut the intro, then share, then the deep lin
 
 - TanStack Query loads the Feed, refreshes it and gives the list and the Event screen one cache.
 - FlashList draws the list. The Feed has 1,200 records and the brief says a City can have more than 1,000.
-- React Native Skia draws the intro. Cost: no Expo Go.
+- The launch is a cover that fades out in 300 ms, made of plain views and Reanimated. An earlier intro used React Native Skia; the package left with it.
 
 No state library, no UI kit and no date library. Search, Status and filters are local state and reset on restart.
 
@@ -116,7 +116,7 @@ Stated limits:
 - **Share:** the test proves that the system share sheet opens with the right link. It does not prove that another app receives it.
 - **Refresh:** the Feed is static, so the e2e test proves only that a pull on a device keeps the list and shows no error. Jest proves that new data arrives and that a failed refresh keeps the list. No test proves both on a device at once.
 - **Retries:** the app tries a failed request three more times, over about 7 seconds. The Jest tests turn that off.
-- **Intro:** a Skia canvas has no accessible content. The test proves that the intro leaves and the Events screen appears, not how the intro looks.
+- **Launch:** the test proves that the cover leaves and the Events screen appears, not how the cover looks.
 - **Clock:** a few example Events change Status in 2028.
 
 With more time I would add:
@@ -142,7 +142,7 @@ With more time I would add:
 
 Each item is out of scope in the spec:
 
-- **Expo Go:** replace or lazy-load the Skia intro, so the reviewer can run the app with no native build.
+- **Expo Go:** no library blocks it now that Skia is gone, but nobody ran the app there. Check it, so the reviewer can run the app with no native build.
 - **Universal links:** `https://` links with a web fallback.
 - **Offline cache:** persist the Feed, so the app opens with no network.
 - **Pagination** and search on the server.

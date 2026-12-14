@@ -24,7 +24,7 @@ A test can only be as stable as the ids the app gives it.
 3. Give each list row `testID="event-card-<event id>"`. Give its parts ids too: `event-card-<id>-availability`, `event-card-<id>-date`.
 4. Give each state its own id: `events-loading`, `events-error`, `events-empty`.
 5. Put `testID`s in the reusable components, not in the screens. One component, one id rule.
-6. The intro animation must end without input and must unmount. A Skia canvas has no accessible content, so a test cannot read it.
+6. The launch cover must end without input and must unmount. It is hidden from accessibility, so a test waits for it to leave and does not read it.
 7. Do not show values that depend on the clock ("in 3 days", "Today"). A test cannot gate on them.
 
 ## 3. Rules for tests
