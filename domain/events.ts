@@ -84,6 +84,11 @@ export function availabilityLabel(event: Pick<Event, 'status' | 'availability'>)
   return event.availability === 1 ? '1 seat left' : `${event.availability} seats left`;
 }
 
+/** Whether an Event shows the fill bar: it has seats to book (not past, not cancelled) and a known Availability. */
+export function showsFillBar({ status, availability }: Pick<Event, 'status' | 'availability'>): boolean {
+  return status !== 'past' && status !== 'cancelled' && availability !== null;
+}
+
 /** Booked and Capacity for the Event screen, as far as the Feed gives them. `null` when it gives neither. */
 export function bookedLabel({ booked, capacity }: Pick<Event, 'booked' | 'capacity'>): string | null {
   if (booked === null) return capacity === null ? null : `Capacity ${capacity}`;

@@ -10,6 +10,10 @@ steps:
   - await: { visible: { id: event-screen } }
   - await: { idle: true }
   - assert: { text: { in: { id: event-location }, contains: Paris } }
+  - echo: 'On the Event screen of evt_777 (past). Expect the Status line and the Booked and Capacity line, and no fill bar: event-bar is absent'
+  - assert: { visible: { id: event-status } }
+  - assert: { visible: { id: event-availability } }
+  - assert: { hidden: { id: event-bar } }
   - echo: 'On the Event screen. Go back (header button on iOS, system Back on Android); expect the Events screen with event-card-evt_777'
   - when: { platform: ios }
     steps:

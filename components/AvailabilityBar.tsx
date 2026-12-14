@@ -1,10 +1,11 @@
 import { StyleSheet, View } from 'react-native';
 
-import { availabilityLabel, type Event } from '@/domain/events';
+import { availabilityLabel, showsFillBar, type Event } from '@/domain/events';
 
-/** The fill bar of an Event: Booked of Capacity. Nothing when the Availability is unknown. */
+/** The fill bar of an Event: Booked of Capacity. Nothing for an Event that `showsFillBar` rejects. */
 export function AvailabilityBar({ event, testID }: { event: Event; testID: string }) {
-  if (event.availability === null || event.booked === null || event.capacity === null) return null;
+  // A known Availability means Booked and Capacity are numbers; the two checks only tell the compiler.
+  if (!showsFillBar(event) || event.booked === null || event.capacity === null) return null;
   return (
     <View
       testID={testID}
