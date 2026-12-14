@@ -119,3 +119,12 @@ Pass `--device <UDID>` when more than one simulator is booted.
 - The recorder kept raw coordinates for a tap on `status-chip-all` on iOS ("selector resolves to a different element"). Write the step as `tap: { id: status-chip-all }`; the runner finds the id on both platforms.
 - A past Event has no `event-availability` on the Event screen. Check `event-booked` there.
 - To see a refresh change the data, replace `fetch` from the debugger (`debugger-evaluate`) with one that edits the Feed. No saved test does this.
+
+## 12. Verified in #35
+
+- The empty state is the `ListEmptyComponent` of the list, so `swipe: { from: { id: events-empty }, direction: down }` starts a refresh on iOS and on Android.
+- `qa-events-empty-refresh` has the limits of `qa-events-refresh` (section 10): it does not prove that a request went out, and it checks `events-refresh-error` as `hidden` with no `visible` check first.
+- The failed refresh on the empty state was forced by hand on both platforms, with a `fetch` that throws (`debugger-evaluate`). The refresh indicator shows, then `events-refresh-error` shows above `events-empty`; the Summary row stays.
+- The test also passes when the refresh fails: `events-empty` never leaves the screen, so the `hidden` check runs while the refresh is still in flight. The message comes after about 7 seconds.
+- The test gates on a count: Status "Live" has 0 Events in the Feed. Issue #35 asks for this. If the Feed gets a live Event, the test fails and must use another empty selection.
+- The test taps `status-chip-live` after launch, not `status-chip-all`. It gates on no card, so it does not need "All".

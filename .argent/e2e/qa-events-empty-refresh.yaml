@@ -1,0 +1,15 @@
+version: 2
+steps:
+  - echo: "Start state: the app is installed. Launch it and expect the Events screen with the Summary row"
+  - launch: com.kramered.timeleft
+  - await: { visible: { id: events-screen }, timeout: 15000 }
+  - await: { visible: { id: status-chip-live }, timeout: 15000 }
+  - await: { idle: true }
+  - echo: 'Tap the chip "Live": it has 0 Events, so the empty state events-empty shows under the Summary row'
+  - tap: { id: status-chip-live }
+  - await: { visible: { id: events-empty } }
+  - echo: "Pull the empty state down: the refresh runs, events-empty stays and no events-refresh-error shows"
+  - swipe: { from: { id: events-empty }, direction: down }
+  - await: { visible: { id: events-empty }, timeout: 15000 }
+  - await: { visible: { id: status-chip-live } }
+  - assert: { hidden: { id: events-refresh-error } }
