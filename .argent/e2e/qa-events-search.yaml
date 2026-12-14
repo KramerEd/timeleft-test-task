@@ -1,0 +1,20 @@
+version: 2
+steps:
+  - echo: 'Start state: the app is installed. Launch it and expect the Events screen with the Summary row, "Upcoming" selected'
+  - launch: com.kramered.timeleft
+  - await: { visible: { id: events-screen }, timeout: 15000 }
+  - await: { visible: { id: status-chip-all }, timeout: 15000 }
+  - await: { idle: true }
+  - echo: 'Tap the chip "All": the list shows every Event, so event-card-evt_777 (Le Marais, Paris, the earliest Event) is the first card'
+  - tap: { id: status-chip-all }
+  - await: { visible: { id: event-card-evt_777 } }
+  - echo: 'Type "zurick" (one wrong letter) in the search field: the first Zürich Event event-card-evt_536 shows and the Paris Event leaves the list'
+  - type: { into: { id: search-input }, text: zurick, submit: false }
+  - await: { visible: { id: event-card-evt_536 } }
+  - await: { hidden: { id: event-card-evt_777 } }
+  - echo: 'Tap the clear action: the field is empty, so the list shows every Event again from the top'
+  - tap: { id: search-clear }
+  - await: { visible: { id: event-card-evt_777 } }
+  - echo: 'Type "qqqq": no Event matches, so the empty state shows'
+  - type: { into: { id: search-input }, text: qqqq, submit: false }
+  - await: { visible: { id: events-empty } }

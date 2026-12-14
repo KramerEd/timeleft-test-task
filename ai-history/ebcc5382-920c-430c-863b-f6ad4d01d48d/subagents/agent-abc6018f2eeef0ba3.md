@@ -52,11 +52,3 @@ Your specifics:
 - `Bash` {"command":"grep -n -B3 -A14 \"export function bookedLabel\\|export function availabilityLabel\" domain/events.ts; sed -n 75,100p .scratch/event-discovery/spec.
 
 - `Bash` {"command":"LOCK=/private/tmp/claude-501/-Users-[redacted]-orca-workspaces-timeleft-test-task-megrim/ebcc5382-920c-430c-863b-f6ad4d01d48d/scratchpad/device2.loc
-
-- `Bash` {"command":"git status --short && python3 - <<'EOF'\nimport re\np='app/_layout.tsx'; s=open(p).read()\ns=s.replace(\"\"\"const queryClient = new QueryClient();\
-
-- `Bash` {"command":"S=/private/tmp/claude-501/-Users-[redacted]-orca-workspaces-timeleft-test-task-megrim/ebcc5382-920c-430c-863b-f6ad4d01d48d/scratchpad && git diff > 
-
-- `Bash` {"command":"lsof -ti tcp:8081 | xargs -r kill; sleep 1; (nohup npx expo start > /private/tmp/claude-501/-Users-[redacted]-orca-workspaces-timeleft-test-task-meg
-
-- `mcp__argent__list-devices` {}

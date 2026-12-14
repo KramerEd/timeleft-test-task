@@ -4,15 +4,18 @@ import { ActivityIndicator, Button, StyleSheet } from 'react-native';
 
 import { EventCard } from '@/components/EventCard';
 import { FilterSheet } from '@/components/FilterSheet';
+import { SearchField } from '@/components/SearchField';
 import { StatusChips } from '@/components/StatusChips';
 import { Text, View } from '@/components/Themed';
 import { useEvents } from '@/components/useEvents';
 import { activeCount, NO_FILTERS, sorted, withFilters } from '@/domain/filters';
+import { search } from '@/domain/search';
 import { summarise, withStatus, type StatusFilter } from '@/domain/summary';
 
 export function EventList() {
   const { data, isPending, isError, refetch } = useEvents();
   const [selected, setSelected] = useState<StatusFilter>('upcoming');
+  const [query, setQuery] = useState('');
   const [filters, setFilters] = useState(NO_FILTERS);
 
   if (isPending) {
@@ -30,11 +33,12 @@ export function EventList() {
       </View>
     );
   }
-  // The Summary follows the Event type and the City, but not the selected Status.
-  const narrowed = withFilters(data, filters);
+  // The Summary follows the search, the Event type and the City, but not the selected Status.
+  const narrowed = withFilters(search(data, query), filters);
   const shown = sorted(withStatus(narrowed, selected), filters.sort);
   return (
     <>
+      <SearchField value={query} onChange={setQuery} />
       <StatusChips summary={summarise(narrowed)} selected={selected} onSelect={setSelected} />
       <FilterSheet events={data} value={filters} onChange={setFilters} />
       {shown.length === 0 ? (
@@ -46,11 +50,14 @@ export function EventList() {
         </View>
       ) : (
         <FlashList
-          // A new selection, filter or sort order starts at the top. Without the key FlashList holds the visible card in place, so "All" opens in the middle of the list.
-          key={JSON.stringify([selected, filters])}
+          // A new selection, search, filter or sort order starts at the top. Without the key FlashList holds the visible card in place, so "All" opens in the middle of the list.
+          key={JSON.stringify([selected, query, filters])}
           data={shown}
           // Android fades the scroll indicator after the first layout; an Argent idle wait reads the fade as a loading screen.
           persistentScrollbar
+          // A drag hides the keyboard, so it does not cover the cards.
+          keyboardDismissMode="on-drag"
+          keyboardShouldPersistTaps="handled"
           keyExtractor={(event) => event.id}
           renderItem={({ item }) => <EventCard event={item} />}
         />
