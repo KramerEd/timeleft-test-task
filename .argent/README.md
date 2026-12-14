@@ -79,3 +79,9 @@ Pass `--device <UDID>` when more than one simulator is booted.
 - Whether `launch:` of a development build reloads the bundle from Metro each time.
 - What `argent init --local` writes into the repository.
 - Whether every `testID` shows in the Android tree. A parent marked as one accessible element can merge its children.
+
+## 7. Verified in #1
+
+- The live `await-ui-element` reads the accessibility tree. It does not see a container `testID` such as `events-screen` on iOS, so the recorded wait reports `unmet`.
+  The test runner reads the view hierarchy and does see it. Prove the id live with `native-find-views`, then convert the step to `await:` and replay it.
+- A wrong id fails the run on iOS and on Android, so the `events-screen` check is a real verdict.
