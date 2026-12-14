@@ -77,12 +77,12 @@ One "Events" screen lists the Feed. The user narrows the list with a search fiel
 - **Search:** fold case and accents. Split the query into words. Each word must match the Event type, the Zone or the City: as a substring, or with one wrong letter against a whole word when the query word has 4 or more letters.
 - **State:** search, Status and filters are local state. They reset when the app restarts.
 - **List:** flat, no section headers.
-- **Event card:** Event type, Zone and City, Event time, a fill bar and one label. The label is "Cancelled" or "Past" for those Statuses. For other Statuses it is "Full" or "N seats left". An Event with unknown Availability has no bar and no seat label.
+- **Event card:** Event type, Zone and City, Event time, a fill bar and one label. The label is "Cancelled" or "Past" for those Statuses. For other Statuses it is "Full" or "N seats left". An Event with unknown Availability has no bar and no seat label. A past or cancelled Event has no bar: it has no seats to book.
 - States: loading, error with a retry action, empty with a "Clear filters" action.
 
 ### Event screen
 
-- Shows Event type, Zone, City, Country, Event time, Status, Booked and Capacity, the fill bar, and a Share button.
+- Shows Event type, Zone, City, Country, Event time, Status, Booked and Capacity, the fill bar, and a Share button. A past or cancelled Event has no fill bar, as on the Event card.
 - It loads the Feed by itself through the shared cache, so it works before the list has loaded.
 - An unknown id shows "Event not found" with an action that opens the Events screen.
 - No Book button. No booking API exists.

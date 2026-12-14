@@ -1,4 +1,12 @@
-import { availability, availabilityLabel, bookedLabel, normalise, soonestFirst, type FeedRecord } from './events';
+import {
+  availability,
+  availabilityLabel,
+  bookedLabel,
+  normalise,
+  showsFillBar,
+  soonestFirst,
+  type FeedRecord,
+} from './events';
 
 // Every record below is copied from the Feed (2026-12-14).
 const NOW = Date.parse('2026-12-14T12:00:00Z');
@@ -132,6 +140,14 @@ test('availabilityLabel names the Status first, then the seats', () => {
   expect(availabilityLabel({ status: 'live', availability: 6 })).toBe('6 seats left');
   expect(availabilityLabel({ status: 'upcoming', availability: 1 })).toBe('1 seat left');
   expect(availabilityLabel({ status: 'upcoming', availability: null })).toBeNull();
+});
+
+test('showsFillBar: only an Event with seats to book and a known Availability', () => {
+  expect(showsFillBar({ status: 'past', availability: 5 })).toBe(false);
+  expect(showsFillBar({ status: 'cancelled', availability: 5 })).toBe(false);
+  expect(showsFillBar({ status: 'upcoming', availability: 5 })).toBe(true);
+  expect(showsFillBar({ status: 'live', availability: 0 })).toBe(true);
+  expect(showsFillBar({ status: 'upcoming', availability: null })).toBe(false);
 });
 
 test('bookedLabel shows the numbers the Feed gives, and nothing in place of a missing one', () => {
