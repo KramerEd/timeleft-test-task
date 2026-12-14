@@ -67,8 +67,17 @@ Every change reaches `main` through a pull request. Never push to `main`.
 - End the body with `Closes #<issue>`. This attaches the issue to the pull request and closes it on merge.
 - Title: the subject of the commit.
 - Evidence for a UI change: a screenshot from the simulator, plus the Jest and Argent results.
-- Before you open the pull request, run `node scripts/export-ai-history.mjs`. Commit `ai-history/` in the same commit as the change; it is part of the change. The brief makes the AI history a deliverable.
-- If the export fails, stop and tell the owner. It found private data, or the private pattern list is missing. Never copy a transcript by hand.
-- After the three sections of the skill, add a section **AI history**. Give the session id, one line on what the human decided, one line on what the agent did, and a link to `ai-history/<session>.md`.
-- The export misses the messages that follow it. The next pull request exports them.
+- Export the AI history into the pull request: see "AI history" below.
 - Do not merge your own pull request. The owner merges it, with a merge commit. Never squash or rebase a merge.
+
+## AI history
+
+The **export** is the only path a transcript takes into the repository. It strips the owner's private data; the repository goes public at delivery.
+
+1. Run `node scripts/export-ai-history.mjs` after the last code change. Done when it prints `Exported N transcripts` and exits 0.
+2. Stage `ai-history/` in the same commit as the change. Done when `ai-history/<your session id>.md` is in the commit.
+3. End the pull request body with a section **AI history**, above `Closes #<issue>`: the session id, one line on what the human decided, one line on what the agent did, a link to `ai-history/<session>.md`.
+
+A non-zero exit means private data survived or `~/.claude/ai-history-private-patterns.txt` is missing. Stop and report to the owner; the owner edits the pattern list.
+
+Messages written after step 1 ship with the export of the next pull request.
