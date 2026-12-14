@@ -183,4 +183,4 @@ The owner confirmed these seams on 2026-12-14. No new seam is added.
 - The direction came from an Impeccable design round. Three raises shaped it: the fixed time cell, seats as filled or hollow marks, and one hue per Event type.
 - The critique that started this work is in `.impeccable/critique/` on the owner's machine. Its findings are in the Problem Statement.
 - Risk the owner accepted with this direction: sentence rows are taller than table rows, so fewer Events fit on one screen.
-- The pink action colour is the middle stop of the gradient on Timeleft's sign-up button. The owner asked for a look close to Timeleft and has not yet named which traits are binding. Confirm the palette with the owner before the tokens ticket merges.
+- The pink action colour is the middle stop of the gradient on Timeleft's sign-up button. The owner confirmed the palette on 2026-12-14.

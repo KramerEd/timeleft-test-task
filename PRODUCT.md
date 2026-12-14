@@ -32,7 +32,7 @@ Event discovery for the Timeleft app: browse the Feed, narrow it by Status, Even
 
 - The look must sit close to the real Timeleft app, without its logo or assets (owner, 2026-12-14).
 - Restraint: no decoration, heavy motion or custom controls that fight the platform (owner, 2026-12-14).
-- Open: the owner has not yet named which Timeleft traits are binding.
+- The owner confirmed the palette of the spec `.scratch/the-invitation/spec.md` on 2026-12-14.
 
 ## Evidence on Hand
 
