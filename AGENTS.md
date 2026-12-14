@@ -47,7 +47,7 @@ The reviewer reads `git log` as the story of the work. Follow these rules for ev
 
 - Tickets are GitHub issues: `gh issue list --label ready-for-agent`. Take an issue only when every issue in its "Blocked by" list is closed.
 - The files under `.scratch/<feature>/issues/` are the frozen plan. Do not update them; tick the checklist in the issue.
-- Work on one issue at a time, on its own branch from `main`. One issue, one commit, one pull request.
+- Work on one issue at a time, on its own branch from `main` (in a stack: from the blocker's branch, see "Stacked pull requests"). One issue, one commit, one pull request.
 - Before you commit, run the type check and the tests. Commit only if both pass.
 - Put tests in the same commit as the code they cover.
 - Subject: `type(scope): imperative summary`, at most 60 characters. Types: `feat`, `fix`, `test`, `docs`, `chore`, `refactor`.
@@ -68,7 +68,19 @@ Every change reaches `main` through a pull request. Never push to `main`.
 - Title: the subject of the commit.
 - Evidence for a UI change: a screenshot from the simulator, plus the Jest and Argent results.
 - Export the AI history into the pull request: see "AI history" below.
+- Work handed to subagents ships as a stack: see "Stacked pull requests" below.
 - Do not merge your own pull request. The owner merges it, with a merge commit. Never squash or rebase a merge.
+
+## Stacked pull requests
+
+When a session hands issues to subagents, their pull requests form a **stack**: each one sits on the pull request of its blocker. The owner then reviews one issue per pull request, without waiting for a merge between them.
+
+1. Give each subagent one issue and its own worktree.
+2. Branch from the branch of the blocking issue. Use `main` when the issue has no open blocker. With several blockers, branch from one and merge the others in.
+3. Open the pull request with the blocker's branch as base. Done when `gh pr view --json baseRefName` names that branch.
+4. Start the body with `Stacked on #<pull request>`.
+
+The owner merges the stack bottom-up. After a parent merges, merge `origin/main` into the child and run `gh pr edit --base main`. `Closes #<issue>` fires only on a merge into `main`, so every pull request of the stack must reach `main` itself.
 
 ## AI history
 
