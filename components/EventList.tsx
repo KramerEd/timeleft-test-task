@@ -1,12 +1,16 @@
 import { FlashList } from '@shopify/flash-list';
+import { useState } from 'react';
 import { ActivityIndicator, Button, StyleSheet } from 'react-native';
 
 import { EventCard } from '@/components/EventCard';
+import { StatusChips } from '@/components/StatusChips';
 import { Text, View } from '@/components/Themed';
 import { useEvents } from '@/components/useEvents';
+import { summarise, withStatus, type StatusFilter } from '@/domain/summary';
 
 export function EventList() {
   const { data, isPending, isError, refetch } = useEvents();
+  const [selected, setSelected] = useState<StatusFilter>('upcoming');
 
   if (isPending) {
     return (
@@ -23,21 +27,26 @@ export function EventList() {
       </View>
     );
   }
-  if (data.length === 0) {
-    return (
-      <View testID="events-empty" style={styles.state}>
-        <Text>No Events.</Text>
-      </View>
-    );
-  }
+  const shown = withStatus(data, selected);
   return (
-    <FlashList
-      data={data}
-      // Android fades the scroll indicator after the first layout; an Argent idle wait reads the fade as a loading screen.
-      persistentScrollbar
-      keyExtractor={(event) => event.id}
-      renderItem={({ item }) => <EventCard event={item} />}
-    />
+    <>
+      <StatusChips summary={summarise(data)} selected={selected} onSelect={setSelected} />
+      {shown.length === 0 ? (
+        <View testID="events-empty" style={styles.state}>
+          <Text>No Events.</Text>
+        </View>
+      ) : (
+        <FlashList
+          // A new selection starts at the top. Without the key FlashList holds the visible card in place, so "All" opens in the middle of the list.
+          key={selected}
+          data={shown}
+          // Android fades the scroll indicator after the first layout; an Argent idle wait reads the fade as a loading screen.
+          persistentScrollbar
+          keyExtractor={(event) => event.id}
+          renderItem={({ item }) => <EventCard event={item} />}
+        />
+      )}
+    </>
   );
 }
 
