@@ -125,3 +125,59 @@ Report back, briefly: branch name, pull request number and URL, commit hash, wha
 - `Bash` {"command":"python3 - <<'EOF'\np='.argent/README.md'; s=open(p).read()\na=\"- Whether every `testID` shows in the Android tree. A parent marked as one accessibl
 
 - `Bash` {"command":"node scripts/export-ai-history.mjs; echo exit=$?; git status --short ai-history | head; sed -n 1,40p scripts/export-ai-history.mjs | head -60","desc
+
+- `Bash` {"command":"ls ai-history/ebcc5382-920c-430c-863b-f6ad4d01d48d | head -5; git add ai-history .argent/README.md .argent/e2e/qa-app-launch.yaml .scratch/event-dis
+
+- `Bash` {"command":"SHA=$(git rev-parse HEAD) && cat > /private/tmp/claude-501/-Users-[redacted]-orca-workspaces-timeleft-test-task-megrim/ebcc5382-920c-430c-863b-f6ad4
+
+- `mcp__savvy-progress__step` {"done":7,"total":7,"note":"Done"}
+
+Issue #1 is implemented and open as pull request #19; both native builds succeed and the Argent test passes twice on each platform.
+
+- **Branch:** `KramerEd/issue-1-scaffold`, from `origin/main` at `791fdf6`
+- **Pull request:** #19, https://github.com/KramerEd/timeleft-test-task/pull/19 (base `main`, not merged)
+- **Commit:** `3f6b37c` `feat(app): scaffold the native Events app`
+- **Issue #1:** all nine checklist items ticked. The untouched template commit already existed on `main` (`1838c1d`).
+
+## `AGENTS.md` changes
+- **Routes:** `src/app/` became `app/`. I fixed the text and moved no route.
+- **Building:** the section "Building with EAS" became "Building". It now says native build with CNG, no Expo Go, no EAS, and names the id and the scheme.
+- **Rules:** the Expo Go bullet is gone. The CNG bullet says `ios/` and `android/` are generated and not committed.
+- **Commands:** added `npx expo run:ios`, `npx expo run:android` and `npm test`. The "before done" line now includes `npm test`.
+
+## Results
+| Check | iOS (iPhone 17 Pro, iOS 26.5) | Android (`Pixel_8_API_36`) |
+|---|---|---|
+| Native build | Build Succeeded, app opens | BUILD SUCCESSFUL, app opens |
+| `argent e2e run qa-app-launch` | PASS twice, no warning | PASS twice, no warning |
+| Same test with a wrong id | FAIL | FAIL |
+
+- `npm test`: 1 suite, 1 test passed.
+- `npx tsc --noEmit` and `npx expo lint`: clean.
+- `node --test scripts/*.test.mjs`: 3 passed.
+- `argent doctor`: exit 0, 8 of 9 checks. The one warning names `~/Desktop/work/.claude/rules`, a folder outside the repository.
+- `npx expo-doctor`: 19 of 20. The failed check is a server error of the React Native Directory.
+- AI history export: `Exported 11 transcripts`, exit 0, staged in the commit.
+
+## Not verified, and deviations
+- **Recording:** the live `await-ui-element` step reported `unmet` on iOS. It reads the accessibility tree, and the empty container `events-screen` is not in it. I confirmed the view with `native-find-views`, converted the step to `await:`, and the runner passes. This is in `.argent/README.md` section 7.
+- **Fresh services:** I recycled Argent services before the first iOS run. On Android the call matched nothing, so both Android runs were warm.
+- **Code review skill:** I did not run `mattpocock-skills:code-review`; I reviewed the diff myself. I wrote the body from the PR #14 template without loading the `pr` skill.
+- **Screenshots:** they are committed under `.scratch/event-discovery/evidence/` so the pull request body can show them. I did not check that they render on GitHub.
+- **Extra deletions:** I removed `useClientOnlyValue` (the new lint setup rejects its web variant) and the unused SpaceMono font with its splash-screen code. A web build may show a hydration warning; I did not run web.
+- **Bundle id:** I chose `com.kramered.timeleft`; the spec names none.
+
+## For issue #2 onward
+- **Routes:** `app/`. The Events screen is `app/(tabs)/index.tsx`, with root `testID="events-screen"`. Non-route code goes in `components/` and `constants/`; the `@/*` alias points at the repository root.
+- **Tests:** `npm test` runs Jest 30 with the `jest-expo` preset. Jest ignores `scripts/`. `tsconfig.json` has `"types": ["jest"]`. `@testing-library/react-native` is not installed.
+- **Build and launch:** `npx expo run:ios --device 6255C9C0-A574-489B-BABA-4A40DACFCC34` starts Metro on 8081. Then `npx expo run:android --device Pixel_8_API_36 --no-bundler` reuses that Metro. A new worktree needs `npm install` and both builds again.
+- **Devices:** iOS simulator `6255C9C0-A574-489B-BABA-4A40DACFCC34`, Android `emulator-5554`. Both are still booted, and Metro from my worktree still runs as a background task.
+- **App id and scheme:** `com.kramered.timeleft` on both platforms, scheme `timeleft`.
+- **Argent:** `argent e2e run <name> --platform ios|android --device <id>`. Expect the live wait to miss container ids on iOS; follow `.argent/README.md` section 7.
+- **Libraries:** `@tanstack/react-query`, `@shopify/flash-list` and `@shopify/react-native-skia` are installed but not wired. Issue #2 must add the `QueryClientProvider`.
+
+One correction to my report: Metro from my worktree has stopped. The background `npx expo run:ios` task that hosted it has now exited (exit code 0).
+
+Nothing else changes. Pull request #19, commit `3f6b37c`, and the test results stand; all Argent runs finished while Metro was still up.
+
+For issue #2 onward: start Metro before launching the app or running an Argent test. Run `npx expo start` in the worktree, or `npx expo run:ios --device 6255C9C0-A574-489B-BABA-4A40DACFCC34`, which starts it too. I did not check whether the simulator and emulator are still booted.

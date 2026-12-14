@@ -85,3 +85,9 @@ Pass `--device <UDID>` when more than one simulator is booted.
 - The live `await-ui-element` reads the accessibility tree. It does not see a container `testID` such as `events-screen` on iOS, so the recorded wait reports `unmet`.
   The test runner reads the view hierarchy and does see it. Prove the id live with `native-find-views`, then convert the step to `await:` and replay it.
 - A wrong id fails the run on iOS and on Android, so the `events-screen` check is a real verdict.
+
+## 8. Verified in #2
+
+- The live `await-ui-element` also misses `event-card-<id>` on iOS: the card is a container. Prove a card live with `native-find-views`; the runner finds it.
+- Android fades the scroll indicator of a list after its first layout. `await: { idle: true }` then passes with the warning "a small part of it was still changing".
+  The Event list sets `persistentScrollbar`, so the indicator does not fade. Keep that prop.
