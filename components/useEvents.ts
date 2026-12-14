@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { QueryClient, useQuery } from '@tanstack/react-query';
 
 import { normalise, soonestFirst, type Event } from '@/domain/events';
 import { wallClockNow } from '@/domain/eventTime';
@@ -12,6 +12,9 @@ async function fetchEvents(): Promise<Event[]> {
   if (!Array.isArray(feed)) throw new Error('The Feed is not a list');
   return normalise(feed, wallClockNow()).sort(soonestFirst);
 }
+
+/** The one cache of the app. It lives here, not in the layout, so a test can clear it between cases. */
+export const queryClient = new QueryClient();
 
 const eventsQuery = { queryKey: ['events'], queryFn: fetchEvents };
 
