@@ -26,7 +26,7 @@ Event discovery for the Timeleft app: browse the Feed, narrow it by Status, Even
 - Screens: Events screen (search, Summary, filters, list), Event screen (details, share), intro animation.
 - Behaviour, test IDs and glossary terms stay through any redesign. Nothing visual is fixed, including the tab bar with one tab (owner, 2026-12-14).
 - Booking is not part of this product.
-- Undecided: the app name and icon shown on the home screen.
+- The app name stays `timeleft-test-task`. The icon is the original mark of the spec `.scratch/the-invitation/spec.md` (owner, 2026-12-14).
 
 ## Brand Commitments
 
