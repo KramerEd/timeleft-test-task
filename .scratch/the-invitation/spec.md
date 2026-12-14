@@ -4,7 +4,7 @@
 
 Terms in capitals come from `GLOSSARY.md`. Product facts come from `PRODUCT.md`. Test rules come from `.argent/README.md`. Read all three before any ticket.
 
-The owner chose this direction on 2026-12-14 from three sketches. The chosen sketch is `sketch-events-screen.html` in this folder. It fixes the arrangement, palette, type and density of the Events screen in the light appearance. One point of the sketch is superseded: the owner moved the Filters button out of the search row on 2026-12-14 (see Events screen). Everything the sketch does not show follows this spec.
+The owner chose this direction on 2026-12-14 from three sketches. The chosen sketch is `sketch-events-screen.html` in this folder. It fixes the arrangement, palette, type and density of the Events screen in the light appearance. Two points of the sketch are superseded by owner decisions of 2026-12-14: the Filters button left the search row, and a native tab bar sits at the bottom (see Navigation and Events screen). Everything the sketch does not show follows this spec.
 
 ## Problem Statement
 
@@ -40,8 +40,8 @@ Every Event reads as an invitation: what, where, when, and how many seats are ta
 8. As a user, I want the day header to stay visible while I scroll its Events, so that I know which day I am in.
 9. As a user, I want the year hidden for Events in the current year, so that dates are short.
 10. As a user, I want Events with no Event time in their own last section, so that they do not break the days.
-11. As a user, I want the list without a tab bar, so that more Events fit on the screen.
-12. As a user, I want the Filters button floating at the bottom right, so that I can reach it with my thumb.
+11. As a user, I want a tap on the Home tab to take me to the top of the list, so that I can return fast after a long scroll.
+12. As a user, I want the Filters button at the bottom right beside the tab bar, so that I can reach it with my thumb.
 13. As a user, I want to see how many filters are active on the Filters button, so that I know why the list is short.
 14. As a user, I want the Summary as a quiet row of five Statuses with counts, so that it informs without shouting.
 15. As a user, I want the selected Status marked by an underline and weight, so that I can see it without relying on colour.
@@ -87,15 +87,17 @@ Every Event reads as an invitation: what, where, when, and how many seats are ta
 
 ### Navigation
 
-- The tab bar is removed. The app is one stack: Events screen, then Event screen.
+- The tab bar stays, with one tab. The owner decided this on 2026-12-14, against the critique. It is the platform's native tab bar: Liquid Glass on iOS, a Material navigation bar on Android. The template tab bar goes.
+- The tab has a home icon and the label "Events". A tap on it scrolls the list to the top.
+- The Event screen pushes over the tabs; it shows no tab bar.
 - A cold start from `timeleft://event/<id>` still puts the Events screen under the Event screen.
 - iOS uses a large title that collapses on scroll. Android uses a top app bar. Back is the system's on both.
 
 ### Events screen
 
-- Order from the top: title, the search field at full width, the Summary row, the list. The Filters button floats over the list at the bottom right, above the safe area.
-- On iOS the Filters button is a round native Liquid Glass button, like the separate button beside a native Liquid Glass tab bar. The app has no tab bar, so the button stands alone. Read the Expo SDK 58 docs for the native glass API before coding; do not draw the glass by hand. On an iOS version without Liquid Glass it falls back to a system material.
-- On Android the Filters button is a Material floating action button at the bottom right.
+- Order from the top: title, the search field at full width, the Summary row, the list, the tab bar. The Filters button sits at the bottom right.
+- On iOS the Filters button is the separate round button at the right of the native Liquid Glass tab bar. A tap opens the filter sheet; it never shows an empty screen. Read the Expo SDK 58 docs for native tabs and for the native glass API before coding; do not draw the glass by hand. An iOS version without Liquid Glass gets the system look of that version.
+- On Android the Filters button is a Material floating action button at the bottom right, above the navigation bar.
 - On both platforms the button is at least 44 points (48 dp), shows the count of active filters as a badge, and keeps the test ID `filters-button` and the accessibility label `Filters, N active`.
 - The list has a bottom inset, so the button never covers the last row.
 - The Summary row has five equal cells: All, Upcoming, Live, Past, Cancelled. Each cell has the label over the count and no box. The selected cell has a 2-point ink underline and semibold text. A cell with a count of zero uses secondary text and stays tappable.
@@ -167,7 +169,7 @@ The owner confirmed these seams on 2026-12-14. No new seam is added.
 - **Argent e2e on test IDs.** The eleven tests in `.argent/e2e` must pass on iOS and Android after every ticket. Test IDs do not change. Known edits, each made in the ticket that causes it:
   - The row date assertion (`event-card-evt_777-date` equals "Wed 1 Jan 2025, 07:00") changes, because the row shows the time and the header shows the day.
   - City options may need a scroll in the filter sheet.
-  - A test that taps the tab or relies on the tab bar changes when the tab bar goes.
+  - A test that reads the tab changes when the native tab bar replaces the template one.
 - **Visual evidence.** Each pull request carries simulator and emulator screenshots, before and after, in both appearances, plus one at a large text size. There are no screenshot diffs and no component render tests.
 
 ## Out of Scope
@@ -182,7 +184,7 @@ The owner confirmed these seams on 2026-12-14. No new seam is added.
 
 ## Further Notes
 
-- Suggested ticket order: tokens and template removal; navigation without the tab bar; Events screen header and Summary row; day grouping and Event row with seat marks; Event screen; filter sheet; intro, splash and icon. Each ticket leaves the app shippable.
+- Suggested ticket order: tokens and template removal; the native tab bar; Events screen header and Summary row; day grouping and Event row with seat marks; Event screen; filter sheet; intro, splash and icon. Each ticket leaves the app shippable.
 - The direction came from an Impeccable design round. Three raises shaped it: the fixed time cell, seats as filled or hollow marks, and one hue per Event type.
 - The critique that started this work is in `.impeccable/critique/` on the owner's machine. Its findings are in the Problem Statement.
 - Risk the owner accepted with this direction: sentence rows are taller than table rows, so fewer Events fit on one screen.
