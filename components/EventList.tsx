@@ -44,6 +44,14 @@ export function EventList() {
     list.current?.scrollToTop();
   }, [selected, query, filters]);
 
+  // The Feed answers in a fraction of a second. The spinner stays for a moment, so the user sees that the pull did something.
+  const [pulled, setPulled] = useState(false);
+  const refreshing = isRefetching || pulled;
+  const refresh = () => {
+    setPulled(true);
+    Promise.all([refetch(), new Promise((shown) => setTimeout(shown, 600))]).finally(() => setPulled(false));
+  };
+
   if (isPending) {
     return (
       <View testID="events-loading" style={styles.state}>
@@ -89,8 +97,8 @@ export function EventList() {
         // the list header takes it back, because the room for the native header is the padding of the content.
         stickyHeaderConfig={{ offset: under }}
         ListHeaderComponentStyle={{ marginBottom: -under }}
-        refreshing={isRefetching}
-        onRefresh={() => refetch()}
+        refreshing={refreshing}
+        onRefresh={refresh}
         ListHeaderComponent={
           <>
             <SearchField value={query} onChange={setQuery} />
@@ -119,6 +127,10 @@ export function EventList() {
       />
       {/* iOS: the native header is clear glass, and rows showed through it above the sticky day header. This paints it. */}
       {under > 0 && <View pointerEvents="none" style={[styles.header, { height: under, backgroundColor: colors.ground }]} />}
+      {/* iOS puts its refresh spinner at the top of the list, behind the native header. This one shows in the gap a refresh opens. */}
+      {under > 0 && refreshing && (
+        <ActivityIndicator testID="events-refreshing" color={colors.secondary} style={[styles.refreshing, { top: under + space.md }]} />
+      )}
       <FiltersButton count={activeCount(filters)} bottom={buttonBottom} onPress={() => router.push('/filters')} />
     </View>
   );
@@ -142,6 +154,7 @@ function RefreshError() {
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   header: { position: 'absolute', top: 0, left: 0, right: 0 },
+  refreshing: { position: 'absolute', alignSelf: 'center' },
   state: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.md },
   // At the top, not centred: the keyboard covers the centre of the list while the user types a search.
   empty: { flex: 1, alignItems: 'center', gap: space.sm, paddingTop: space.xxl + space.lg, paddingHorizontal: space.xl },
