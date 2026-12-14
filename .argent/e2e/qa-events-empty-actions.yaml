@@ -1,0 +1,28 @@
+version: 2
+steps:
+  - echo: 'Start state: the app is installed. Launch it and expect the Events screen with the Summary row, "Upcoming" selected'
+  - launch: com.kramered.timeleft
+  - await: { visible: { id: events-screen }, timeout: 15000 }
+  - await: { visible: { id: status-chip-all }, timeout: 15000 }
+  - await: { idle: true }
+  - echo: 'Tap the chip "All": the list shows every Event, so event-card-evt_777 (Le Marais, Paris, the earliest Event) is the first card'
+  - tap: { id: status-chip-all }
+  - await: { visible: { id: event-card-evt_777 } }
+  - echo: 'Type "qqqq" in the search field: no Event matches, so the empty state names the query, offers "Clear search" and the Paris Event leaves the list'
+  - type: { into: { id: search-input }, text: qqqq, submit: false }
+  - await: { visible: { id: events-empty-clear-search } }
+  - await: { hidden: { id: event-card-evt_777 } }
+  - assert: { visible: { text: 'No Events match "qqqq".' } }
+  - echo: 'Tap "Clear search" in the empty state: the query is gone and "All" stays selected, so event-card-evt_777 is back and the action leaves'
+  - tap: { id: events-empty-clear-search }
+  - await: { visible: { id: event-card-evt_777 } }
+  - assert: { hidden: { id: events-empty-clear-search } }
+  - echo: 'Tap the chip "Live": it has 0 Events, so the empty state names the Status, offers "Show all" and the Paris Event leaves the list'
+  - tap: { id: status-chip-live }
+  - await: { visible: { id: events-empty-show-all } }
+  - assert: { visible: { text: No live Events. } }
+  - assert: { hidden: { id: event-card-evt_777 } }
+  - echo: 'Tap "Show all" in the empty state: "All" is selected, so event-card-evt_777 is back and the action leaves'
+  - tap: { id: events-empty-show-all }
+  - await: { visible: { id: event-card-evt_777 } }
+  - assert: { hidden: { id: events-empty-show-all } }
