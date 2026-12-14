@@ -1,9 +1,11 @@
 version: 2
 steps:
-  - echo: "Start state: the app is installed. Launch it, expect the Events screen with event-card-evt_777 first, then scroll to event-card-evt_538 (row 31 of the Feed, soonest first)"
+  - echo: 'Start state: the app is installed. Launch it, tap the chip "All", expect event-card-evt_777 first, then scroll to event-card-evt_538 (row 31 of the Feed, soonest first)'
   - launch: com.kramered.timeleft
   - await: { visible: { id: events-screen }, timeout: 15000 }
-  - await: { visible: { id: event-card-evt_777 }, timeout: 15000 }
+  - await: { visible: { id: status-chip-all }, timeout: 15000 }
   - await: { idle: true }
+  - tap: { id: status-chip-all }
+  - await: { visible: { id: event-card-evt_777 } }
   - scroll-to: { target: { id: event-card-evt_538 } }
   - assert: { visible: { id: event-card-evt_538 } }

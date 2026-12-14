@@ -97,3 +97,129 @@ Start recording `qa-events-filter-sort` on iOS.
 - `mcp__argent__screenshot` {"udid":"6255C9C0-A574-489B-BABA-4A40DACFCC34"}
 
 - `mcp__argent__describe` {"udid":"6255C9C0-A574-489B-BABA-4A40DACFCC34"}
+
+- `mcp__argent__native-find-views` {"udid":"6255C9C0-A574-489B-BABA-4A40DACFCC34","bundleId":"com.kramered.timeleft","identifier":"filters-sheet","includeAncestors":false,"includeChildren":false,
+
+- `mcp__argent__e2e-add-echo` {"name":"qa-events-filter-sort","project_root":"~/Desktop/work/timeleft-test-task/.claude/worktrees/agent-ad1ebc30d609877d0","message":"Pick the City Zürich (ci
+
+- `mcp__argent__e2e-add-step` {"name":"qa-events-filter-sort","project_root":"~/Desktop/work/timeleft-test-task/.claude/worktrees/agent-ad1ebc30d609877d0","command":"gesture-tap","args":"{\"
+
+- `mcp__argent__e2e-add-step` {"name":"qa-events-filter-sort","project_root":"~/Desktop/work/timeleft-test-task/.claude/worktrees/agent-ad1ebc30d609877d0","command":"gesture-tap","args":"{\"
+
+- `mcp__argent__e2e-add-step` {"name":"qa-events-filter-sort","project_root":"~/Desktop/work/timeleft-test-task/.claude/worktrees/agent-ad1ebc30d609877d0","command":"await-ui-element","args"
+
+- `mcp__argent__e2e-add-step` {"name":"qa-events-filter-sort","project_root":"~/Desktop/work/timeleft-test-task/.claude/worktrees/agent-ad1ebc30d609877d0","command":"await-ui-element","args"
+
+- `mcp__argent__describe` {"udid":"6255C9C0-A574-489B-BABA-4A40DACFCC34"}
+
+- `mcp__argent__e2e-add-step` {"name":"qa-events-filter-sort","project_root":"~/Desktop/work/timeleft-test-task/.claude/worktrees/agent-ad1ebc30d609877d0","command":"await-ui-element","args"
+
+- `mcp__argent__e2e-add-step` {"name":"qa-events-filter-sort","project_root":"~/Desktop/work/timeleft-test-task/.claude/worktrees/agent-ad1ebc30d609877d0","command":"await-ui-element","args"
+
+- `mcp__argent__native-find-views` {"udid":"6255C9C0-A574-489B-BABA-4A40DACFCC34","bundleId":"com.kramered.timeleft","identifier":"event-card-evt_536","includeAncestors":false,"includeChildren":f
+
+- `mcp__argent__native-find-views` {"udid":"6255C9C0-A574-489B-BABA-4A40DACFCC34","bundleId":"com.kramered.timeleft","identifier":"event-card-evt_777","includeAncestors":false,"includeChildren":f
+
+- `mcp__argent__e2e-add-echo` {"name":"qa-events-filter-sort","project_root":"~/Desktop/work/timeleft-test-task/.claude/worktrees/agent-ad1ebc30d609877d0","message":"Open the sheet, tap Clea
+
+- `mcp__argent__e2e-add-step` {"name":"qa-events-filter-sort","project_root":"~/Desktop/work/timeleft-test-task/.claude/worktrees/agent-ad1ebc30d609877d0","command":"gesture-tap","args":"{\"
+
+- `mcp__argent__e2e-add-step` {"name":"qa-events-filter-sort","project_root":"~/Desktop/work/timeleft-test-task/.claude/worktrees/agent-ad1ebc30d609877d0","command":"await-ui-element","args"
+
+- `mcp__argent__e2e-add-step` {"name":"qa-events-filter-sort","project_root":"~/Desktop/work/timeleft-test-task/.claude/worktrees/agent-ad1ebc30d609877d0","command":"gesture-tap","args":"{\"
+
+- `mcp__argent__e2e-add-step` {"name":"qa-events-filter-sort","project_root":"~/Desktop/work/timeleft-test-task/.claude/worktrees/agent-ad1ebc30d609877d0","command":"gesture-tap","args":"{\"
+
+- `mcp__argent__e2e-add-step` {"name":"qa-events-filter-sort","project_root":"~/Desktop/work/timeleft-test-task/.claude/worktrees/agent-ad1ebc30d609877d0","command":"await-ui-element","args"
+
+- `mcp__argent__e2e-add-step` {"name":"qa-events-filter-sort","project_root":"~/Desktop/work/timeleft-test-task/.claude/worktrees/agent-ad1ebc30d609877d0","command":"await-ui-element","args"
+
+- `mcp__argent__e2e-add-step` {"name":"qa-events-filter-sort","project_root":"~/Desktop/work/timeleft-test-task/.claude/worktrees/agent-ad1ebc30d609877d0","command":"await-ui-element","args"
+
+Now "Upcoming", then sort "Latest".
+
+- `mcp__argent__e2e-add-echo` {"name":"qa-events-filter-sort","project_root":"~/Desktop/work/timeleft-test-task/.claude/worktrees/agent-ad1ebc30d609877d0","message":"Tap the chip \"Upcoming\
+
+- `mcp__argent__e2e-add-step` {"name":"qa-events-filter-sort","project_root":"~/Desktop/work/timeleft-test-task/.claude/worktrees/agent-ad1ebc30d609877d0","command":"gesture-tap","args":"{\"
+
+- `mcp__argent__e2e-add-step` {"name":"qa-events-filter-sort","project_root":"~/Desktop/work/timeleft-test-task/.claude/worktrees/agent-ad1ebc30d609877d0","command":"await-ui-element","args"
+
+- `mcp__argent__e2e-add-step` {"name":"qa-events-filter-sort","project_root":"~/Desktop/work/timeleft-test-task/.claude/worktrees/agent-ad1ebc30d609877d0","command":"gesture-tap","args":"{\"
+
+- `mcp__argent__e2e-add-step` {"name":"qa-events-filter-sort","project_root":"~/Desktop/work/timeleft-test-task/.claude/worktrees/agent-ad1ebc30d609877d0","command":"await-ui-element","args"
+
+- `mcp__argent__e2e-add-step` {"name":"qa-events-filter-sort","project_root":"~/Desktop/work/timeleft-test-task/.claude/worktrees/agent-ad1ebc30d609877d0","command":"gesture-tap","args":"{\"
+
+- `mcp__argent__e2e-add-step` {"name":"qa-events-filter-sort","project_root":"~/Desktop/work/timeleft-test-task/.claude/worktrees/agent-ad1ebc30d609877d0","command":"gesture-tap","args":"{\"
+
+- `mcp__argent__e2e-add-step` {"name":"qa-events-filter-sort","project_root":"~/Desktop/work/timeleft-test-task/.claude/worktrees/agent-ad1ebc30d609877d0","command":"await-ui-element","args"
+
+- `mcp__argent__e2e-add-step` {"name":"qa-events-filter-sort","project_root":"~/Desktop/work/timeleft-test-task/.claude/worktrees/agent-ad1ebc30d609877d0","command":"await-ui-element","args"
+
+- `mcp__argent__native-find-views` {"udid":"6255C9C0-A574-489B-BABA-4A40DACFCC34","bundleId":"com.kramered.timeleft","identifier":"event-card-evt_1000","includeAncestors":false,"includeChildren":
+
+- `mcp__argent__native-find-views` {"udid":"6255C9C0-A574-489B-BABA-4A40DACFCC34","bundleId":"com.kramered.timeleft","identifier":"event-card-evt_1000-availability","includeAncestors":false,"incl
+
+- `mcp__argent__e2e-finish-recording` {"name":"qa-events-filter-sort","project_root":"~/Desktop/work/timeleft-test-task/.claude/worktrees/agent-ad1ebc30d609877d0"}
+
+- `mcp__argent__screenshot` {"udid":"6255C9C0-A574-489B-BABA-4A40DACFCC34"}
+
+- `Bash` {"command":"adb reverse tcp:8081 tcp:8081 && cat > .argent/e2e/qa-events-filter-sort.yaml <<'EOF'\nversion: 2\nsteps:\n  - echo: 'Start state: the app is instal
+
+- `mcp__argent__e2e-start-recording` {"name":"qa-events-availability","project_root":"~/Desktop/work/timeleft-test-task/.claude/worktrees/agent-ad1ebc30d609877d0","overwrite":true}
+
+- `mcp__argent__e2e-add-echo` {"name":"qa-events-availability","project_root":"~/Desktop/work/timeleft-test-task/.claude/worktrees/agent-ad1ebc30d609877d0","message":"Start state: the app is
+
+- `mcp__argent__e2e-add-step` {"name":"qa-events-availability","project_root":"~/Desktop/work/timeleft-test-task/.claude/worktrees/agent-ad1ebc30d609877d0","command":"restart-app","args":"{\
+
+- `mcp__argent__e2e-add-step` {"name":"qa-events-availability","project_root":"~/Desktop/work/timeleft-test-task/.claude/worktrees/agent-ad1ebc30d609877d0","command":"await-ui-element","args
+
+- `mcp__argent__native-find-views` {"udid":"6255C9C0-A574-489B-BABA-4A40DACFCC34","bundleId":"com.kramered.timeleft","identifier":"events-screen","includeAncestors":false,"includeChildren":false,
+
+- `mcp__argent__e2e-add-echo` {"name":"qa-events-availability","project_root":"~/Desktop/work/timeleft-test-task/.claude/worktrees/agent-ad1ebc30d609877d0","message":"Tap the chip \"All\": e
+
+- `mcp__argent__e2e-add-step` {"name":"qa-events-availability","project_root":"~/Desktop/work/timeleft-test-task/.claude/worktrees/agent-ad1ebc30d609877d0","command":"gesture-tap","args":"{\
+
+- `mcp__argent__e2e-add-step` {"name":"qa-events-availability","project_root":"~/Desktop/work/timeleft-test-task/.claude/worktrees/agent-ad1ebc30d609877d0","command":"await-ui-element","args
+
+- `mcp__argent__native-find-views` {"udid":"6255C9C0-A574-489B-BABA-4A40DACFCC34","bundleId":"com.kramered.timeleft","identifier":"event-card-evt_777-availability","includeAncestors":false,"inclu
+
+- `mcp__argent__e2e-finish-recording` {"name":"qa-events-availability","project_root":"~/Desktop/work/timeleft-test-task/.claude/worktrees/agent-ad1ebc30d609877d0"}
+
+- `Bash` {"command":"cat > .argent/e2e/qa-events-availability.yaml <<'EOF'\nversion: 2\nsteps:\n  - echo: 'Start state: the app is installed. Launch it and expect the Ev
+
+- `Bash` {"command":"argent e2e run qa-events-filter-sort --platform ios --device 6255C9C0-A574-489B-BABA-4A40DACFCC34 2>&1 | grep -v \"^  ›\" | cut -c1-150","descriptio
+
+- `Bash` {"command":"python3 - <<'EOF'\np='.argent/e2e/qa-events-filter-sort.yaml'; L=open(p).read().split('\\n')\nout=[]\nfor i,l in enumerate(L):\n    # No idle after 
+
+Now Android: filter-sort twice, availability twice, then all tests once per platform.
+
+- `Bash` {"command":"A=emulator-5554; adb reverse tcp:8081 tcp:8081 >/dev/null; argent run stop-all-simulator-servers --devices $A >/dev/null 2>&1; for t in qa-events-fi
+
+- `Bash` {"command":"argent e2e run .argent/e2e --platform ios --device 6255C9C0-A574-489B-BABA-4A40DACFCC34 2>&1 | grep -E \"⚠|✗|PASS|FAIL|E2E test\" | cut -c1-200; arg
+
+- `mcp__argent__run-sequence` {"udid":"6255C9C0-A574-489B-BABA-4A40DACFCC34","steps":[{"tool":"gesture-tap","args":{"x":0.102,"y":0.204}},{"tool":"gesture-tap","args":{"x":0.363,"y":0.872}},
+
+- `mcp__argent__screenshot` {"udid":"6255C9C0-A574-489B-BABA-4A40DACFCC34","scale":0.5,"out":"~/Desktop/work/timeleft-test-task/.claude/worktrees/agent-ad1ebc30d609877d0/.scratch/event-dis
+
+- `mcp__argent__run-sequence` {"udid":"6255C9C0-A574-489B-BABA-4A40DACFCC34","steps":[{"tool":"gesture-tap","args":{"x":0.887,"y":0.551}},{"tool":"gesture-tap","args":{"x":0.89,"y":0.151}}]}
+
+- `mcp__argent__gesture-tap` {"udid":"6255C9C0-A574-489B-BABA-4A40DACFCC34","x":0.89,"y":0.151}
+
+- `mcp__argent__gesture-tap` {"udid":"6255C9C0-A574-489B-BABA-4A40DACFCC34","x":0.5,"y":0.585}
+
+- `mcp__argent__launch-app` {"udid":"emulator-5554","bundleId":"com.kramered.timeleft"}
+
+- `mcp__argent__run-sequence` {"udid":"emulator-5554","steps":[{"tool":"gesture-tap","args":{"x":0.305,"y":0.162}},{"tool":"gesture-tap","args":{"x":0.098,"y":0.217}},{"tool":"await-ui-eleme
+
+- `mcp__argent__run-sequence` {"udid":"emulator-5554","steps":[{"tool":"gesture-tap","args":{"x":0.253,"y":0.742}},{"tool":"gesture-tap","args":{"x":0.42,"y":0.666}}]}
+
+- `mcp__argent__screenshot` {"udid":"emulator-5554","scale":0.4,"out":"~/Desktop/work/timeleft-test-task/.claude/worktrees/agent-ad1ebc30d609877d0/.scratch/event-discovery/evidence/issue-6
+
+- `mcp__argent__gesture-tap` {"udid":"emulator-5554","x":0.897,"y":0.589}
+
+- `Bash` {"command":"lsof -ti :8081 | xargs -r kill; sleep 1; /bin/rmdir /private/tmp/claude-501/-Users-[redacted]-orca-workspaces-timeleft-test-task-megrim/ebcc5382-920
+
+- `Bash` {"command":"gh pr view 24 --json body -q .body","description":"Read PR 24 body as the template"}
+
+- `Bash` {"command":"node scripts/export-ai-history.mjs; echo exit=$? && git add ai-history .argent/e2e/qa-events-availability.yaml .argent/e2e/qa-events-filter-sort.yam

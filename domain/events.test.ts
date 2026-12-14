@@ -25,6 +25,7 @@ describe('normalise: one case per row of the normalisation table', () => {
       type: 'run',
       time: Date.parse('2025-01-01T07:00:00Z'),
       zone: 'Le Marais',
+      cityId: 1,
       city: 'Paris',
       country: 'France',
       booked: 6,

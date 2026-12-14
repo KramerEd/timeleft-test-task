@@ -1,0 +1,89 @@
+import { normalise } from './events';
+import { activeCount, cityOptions, NO_FILTERS, sorted, typeOptions, withFilters } from './filters';
+
+// Every record below is copied from the Feed (2026-12-14).
+const NOW = Date.parse('2026-12-14T12:00:00Z');
+const paris = { id: 1, name: 'Paris', country: { id: 1, name: 'France' } };
+const lyon = { id: 2, name: 'Lyon', country: { id: 1, name: 'France' } };
+const zurich = { id: 10, name: 'Zürich', country: { id: 6, name: 'Switzerland' } };
+const malaga = { id: 3, name: 'Málaga', country: { id: 2, name: 'Spain' } };
+
+const events = normalise(
+  [
+    { id: 'evt_777', type: 'run', date: '2025-01-01T07:00:00Z', zone: { id: 5, name: 'Le Marais', city: paris }, booked: 6, capacity: 10, status: 'past' },
+    { id: 'evt_536', type: 'dinner', date: '2025-01-25T17:00:00Z', zone: { id: 25, name: 'Altstadt', city: zurich }, booked: 3, capacity: 8, status: 'past' },
+    { id: 'evt_786', type: 'dinner', date: '2028-10-18T18:00:00Z', zone: { id: 25, name: 'Altstadt', city: zurich }, booked: 5, capacity: 12, status: 'upcoming' },
+    { id: 'evt_1000', type: 'drink', date: '2028-12-28T21:00:00Z', zone: { id: 6, name: "Presqu'île", city: lyon }, booked: 6, capacity: 12, status: 'upcoming' },
+    // evt_55 has no Event time.
+    { id: 'evt_55', type: 'dinner', date: null, zone: { id: 1, name: '11th', city: paris }, booked: 2, capacity: 60, status: 'upcoming' },
+    // evt_13 has no Booked, so its Availability is unknown.
+    { id: 'evt_13', type: 'drink', date: '2027-01-27T21:00:00Z', zone: { id: 9, name: 'Soho', city: malaga }, booked: null, capacity: 12, status: 'upcoming' },
+    // evt_1 has no Zone, so it has no City.
+    { id: 'evt_1', type: 'run', date: '2027-03-02T07:00:00Z', zone: null, booked: 6, capacity: 12, status: 'upcoming' },
+  ],
+  NOW,
+);
+const ids = (list: typeof events) => list.map((event) => event.id);
+
+describe('withFilters', () => {
+  test('no filter keeps every Event', () => {
+    expect(withFilters(events, NO_FILTERS)).toHaveLength(7);
+  });
+
+  test('an Event type keeps the Events of that type', () => {
+    expect(ids(withFilters(events, { ...NO_FILTERS, type: 'drink' }))).toEqual(['evt_1000', 'evt_13']);
+  });
+
+  test('a City keeps the Events of that City', () => {
+    expect(ids(withFilters(events, { ...NO_FILTERS, city: 10 }))).toEqual(['evt_536', 'evt_786']);
+  });
+
+  test('an Event type and a City together keep the Events that match both', () => {
+    expect(ids(withFilters(events, { ...NO_FILTERS, type: 'dinner', city: 1 }))).toEqual(['evt_55']);
+    expect(withFilters(events, { ...NO_FILTERS, type: 'drink', city: 10 })).toEqual([]);
+  });
+});
+
+describe('sorted', () => {
+  test('"Soonest" puts the earliest Event time first and an Event with no Event time last', () => {
+    expect(ids(sorted(events, 'soonest'))).toEqual(['evt_777', 'evt_536', 'evt_13', 'evt_1', 'evt_786', 'evt_1000', 'evt_55']);
+  });
+
+  test('"Latest" puts the latest Event time first and an Event with no Event time last', () => {
+    expect(ids(sorted(events, 'latest'))).toEqual(['evt_1000', 'evt_786', 'evt_1', 'evt_13', 'evt_536', 'evt_777', 'evt_55']);
+  });
+
+  test('"Most seats left" puts the highest Availability first, unknown Availability last, and equal values by id', () => {
+    // evt_1 and evt_1000 both have 6 seats left.
+    expect(ids(sorted(events, 'seats'))).toEqual(['evt_55', 'evt_786', 'evt_1', 'evt_1000', 'evt_536', 'evt_777', 'evt_13']);
+  });
+
+  test('a filter and a sort order work together', () => {
+    expect(ids(sorted(withFilters(events, { ...NO_FILTERS, type: 'dinner' }), 'latest'))).toEqual(['evt_786', 'evt_536', 'evt_55']);
+  });
+
+  test('sorted does not change the list it gets', () => {
+    const before = ids(events);
+    sorted(events, 'latest');
+    expect(ids(events)).toEqual(before);
+  });
+});
+
+test('typeOptions lists each Event type of the Feed once', () => {
+  expect(typeOptions(events)).toEqual(['dinner', 'drink', 'run']);
+});
+
+test('cityOptions lists each City once, in alphabetical order, accents ignored', () => {
+  expect(cityOptions(events)).toEqual([
+    { id: 2, name: 'Lyon' },
+    { id: 3, name: 'Málaga' },
+    { id: 1, name: 'Paris' },
+    { id: 10, name: 'Zürich' },
+  ]);
+});
+
+test('activeCount counts the Event type and the City, not the sort order', () => {
+  expect(activeCount(NO_FILTERS)).toBe(0);
+  expect(activeCount({ type: 'run', city: 10, sort: 'latest' })).toBe(2);
+  expect(activeCount({ ...NO_FILTERS, sort: 'seats' })).toBe(0);
+});

@@ -170,3 +170,48 @@ Evidence saved. I dismiss both sheets, stop Metro and release the lock.
 - `Agent` {"description":"Spec review issue 9","subagent_type":"general-purpose","run_in_background":false,"prompt":"Read-only code review, Spec axis. Do not edit files, 
 
 - `Bash` {"command":"python3 - <<'EOF'\np='.argent/README.md'\ns=open(p).read()\nold=\"8. Each acceptance criterion maps to one `await:` or `assert:`. An `echo:` or a sc
+
+- `Bash` {"command":"git add components/ShareButton.tsx components/EventDetails.tsx domain/shareMessage.ts domain/shareMessage.test.ts .argent/e2e/qa-event-share.yaml .a
+
+- `Bash` {"command":"SHA=$(git rev-parse HEAD) && B=https://github.com/KramerEd/timeleft-test-task/blob/$SHA && cat > /private/tmp/claude-501/-Users-[redacted]-orca-work
+
+- `mcp__savvy-progress__step` {"done":6,"total":6,"note":"done"}
+
+Issue #9 is done: pull request **#27**, https://github.com/KramerEd/timeleft-test-task/pull/27, base `KramerEd/issue-8-open-event`, commit `d13feef`. I did not merge it.
+
+## Results
+
+- **Jest:** 4 suites, 30 tests pass, 3 of them new for `shareMessage`. Type check and lint are clean.
+- **Share sheet:** the Argent runner can read the system sheet on iOS and on Android. The fallback of the issue was not needed.
+- **`qa-event-share`:** PASS 3 times on iOS and 3 times on Android, 15 steps, no warning. The same test with a wrong link fails at the sheet step on both platforms.
+- **Other Argent tests** (`qa-app-launch`, `qa-events-browse`, `qa-events-time`, `qa-events-availability`, `qa-event-detail`): PASS once per platform.
+- **After the restart:** I ran no Argent test again. All the passes above happened before it and I still see their results.
+
+## Decisions the owner should know
+
+- **Share API:** React Native `Share` with the message only, no new library. The link comes from `createURL('event/<id>')` of `expo-linking`.
+- **Message format:** `Run · Le Marais, Paris · Wed 1 Jan 2025, 07:00`, then `timeleft://event/evt_777` on its own line. An Incomplete Event gives `Other · Location TBA · Date TBA`.
+- **Sheet check:** it is a raw `tool: await-ui-element` step on the link text. On iOS `await:` does not see the sheet. `.argent/README.md` has a new section 9 and an exception in rule 3.8.
+- **Hand-written steps:** the recording ran on Android. I wrote the iOS dismiss step (`tap: { id: PopoverDismissRegion }`) and the final checks by hand; the replays prove them. That id belongs to iOS 26.5 and can change.
+- **Share failures:** `.catch(() => {})` hides every share failure, not only a dismissal.
+- **Issue checklist:** I ticked all six items, including the conditional fallback item.
+
+## Not verified
+
+- The share of an Incomplete Event on a device.
+- A real send to another app, and a rejected share.
+
+## For later issues
+
+- **New files:** `components/ShareButton.tsx`, `domain/shareMessage.ts` (`shareMessage(event, url)`), `domain/shareMessage.test.ts`, `.argent/e2e/qa-event-share.yaml`, and two evidence screenshots under `.scratch/event-discovery/evidence/`.
+- **New testID:** `share-button`.
+- **Conflict risk for #10:** `components/EventDetails.tsx` has two new lines, an import and `<ShareButton event={event} />` after the seats line.
+- **For #5:** `qa-event-share` does not tap `status-chip-all`; #5 must add the tap.
+- **Duplication:** the "Location TBA" rule now exists three times (card, `EventDetails`, `shareMessage`). I left it, because sibling branches edit the two components.
+
+## Devices and lock
+
+- I released the lock; Metro is stopped.
+- The Android emulator was gone after the restart. I booted `Pixel_8_API_36` again as `emulator-5554`.
+- The iOS simulator is on the home screen. No share sheet is open on either device.
+- The next agent must run `adb reverse tcp:8081 tcp:8081` on Android, because the emulator is fresh.

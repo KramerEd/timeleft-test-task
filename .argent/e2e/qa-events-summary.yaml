@@ -1,0 +1,19 @@
+version: 2
+steps:
+  - echo: 'Start state: the app is installed. Launch it and expect the Events screen with the Summary row, "Upcoming" selected'
+  - launch: com.kramered.timeleft
+  - await: { visible: { id: events-screen }, timeout: 15000 }
+  - await: { visible: { id: status-chip-all }, timeout: 15000 }
+  - await: { idle: true }
+  - echo: 'Tap the chip "All": the list shows every Event, so event-card-evt_777 (past, the earliest Event) is the first card'
+  - tap: { id: status-chip-all }
+  - await: { visible: { id: event-card-evt_777 } }
+  - echo: 'Tap the chip "Upcoming": the past Event event-card-evt_777 leaves the list'
+  - tap: { id: status-chip-upcoming }
+  - await: { hidden: { id: event-card-evt_777 } }
+  - echo: 'Tap the chip "Cancelled": the first cancelled Event event-card-evt_329 shows'
+  - tap: { id: status-chip-cancelled }
+  - await: { visible: { id: event-card-evt_329 } }
+  - echo: 'Tap the chip "Past": event-card-evt_777 is the first past Event and shows again'
+  - tap: { id: status-chip-past }
+  - await: { visible: { id: event-card-evt_777 } }

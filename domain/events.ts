@@ -28,6 +28,8 @@ export type Event = {
   /** Event time in epoch milliseconds, read as UTC. `null` for an Incomplete Event. */
   time: number | null;
   zone: string | null;
+  /** The id of the City in the Feed. Two Cities can share a name, so a filter compares ids. */
+  cityId: number | null;
   city: string | null;
   country: string | null;
   booked: number | null;
@@ -59,6 +61,7 @@ export function normalise(feed: FeedRecord[], now: number): Event[] {
       time,
       // `||` also turns an empty name into `null`.
       zone: record.zone?.name || null,
+      cityId: city?.id ?? null,
       city: city?.name || null,
       country: city?.country?.name ?? null,
       booked,

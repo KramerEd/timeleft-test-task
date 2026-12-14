@@ -1,10 +1,13 @@
 version: 2
 steps:
-  - echo: 'Start state: the app is installed. Launch it, expect the Events screen with event-card-evt_777 first; its Availability label equals "Past" and it has no fill bar'
+  - echo: 'Start state: the app is installed. Launch it and expect the Events screen with the Summary row, "Upcoming" selected'
   - launch: com.kramered.timeleft
   - await: { visible: { id: events-screen }, timeout: 15000 }
-  - await: { visible: { id: event-card-evt_777 }, timeout: 15000 }
+  - await: { visible: { id: status-chip-all }, timeout: 15000 }
   - await: { idle: true }
+  - echo: 'Tap the chip "All": event-card-evt_777 (past, the earliest Event) is the first card; its Availability label equals "Past"'
+  - tap: { id: status-chip-all }
+  - await: { visible: { id: event-card-evt_777 } }
   - assert: { text: { in: { id: event-card-evt_777-availability }, equals: Past } }
   - echo: 'The card of evt_777 is drawn (its label resolved). A past Event has no fill bar: event-card-evt_777-bar is absent'
   - assert: { hidden: { id: event-card-evt_777-bar } }

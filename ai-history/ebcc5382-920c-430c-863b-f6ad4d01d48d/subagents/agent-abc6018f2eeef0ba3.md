@@ -55,4 +55,8 @@ Your specifics:
 
 - `Bash` {"command":"git status --short && python3 - <<'EOF'\nimport re\np='app/_layout.tsx'; s=open(p).read()\ns=s.replace(\"\"\"const queryClient = new QueryClient();\
 
-- `Bash` {"command":"S=/private/tmp/claude-501/-Users-[redacted]-orca-workspaces-timeleft-test-task-megrim/ebcc5382-920c-430c-863b-f6ad4d01d48d/scratchpad && git diff >
+- `Bash` {"command":"S=/private/tmp/claude-501/-Users-[redacted]-orca-workspaces-timeleft-test-task-megrim/ebcc5382-920c-430c-863b-f6ad4d01d48d/scratchpad && git diff > 
+
+- `Bash` {"command":"lsof -ti tcp:8081 | xargs -r kill; sleep 1; (nohup npx expo start > /private/tmp/claude-501/-Users-[redacted]-orca-workspaces-timeleft-test-task-meg
+
+- `mcp__argent__list-devices` {}
