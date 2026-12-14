@@ -196,8 +196,19 @@ Also:
 - Build the redesign. Its spec is written (pull request #40, issues #42 to #48); none of it is in this code.
 - Accessibility: a pass with VoiceOver and TalkBack.
 
-## AI history
+## How I worked with AI
 
-The conversation history is in [`ai-history/`](ai-history/): each session as `.jsonl` and as readable `.md`. It is a cleaned export of the original transcripts: [`ai-history/README.md`](ai-history/README.md) lists what the export removed and why, and its limits. `node scripts/verify-ai-history.mjs` checks the folder.
+The brief evaluates the solution and how I worked with AI. Two documents show it.
 
-The work was done with Claude Code. Codex gave an independent review and helped to prepare the submission. I wrote the spec with the agent first, cut it into GitHub issues, and gave each issue to an agent on its own branch. Each issue is one commit and one pull request, so `git log` and the closed pull requests show the work in order. The rules the agents followed are in [`AGENTS.md`](AGENTS.md).
+- [`timeline.html`](timeline.html), "How I Built It with AI": an interactive case study. Move through the day and see the state of the app, my decisions, what the agents found and how each change was checked. Each claim links to a commit, a pull request, an issue or a line of a transcript. It is one file with no build step: clone the repository and open it in a browser.
+- [`ai-history/`](ai-history/): the complete raw conversation history, each session as raw `.jsonl` and as readable `.md`. [`ai-history/README.md`](ai-history/README.md) lists what the export removed and why.
+
+The work was done with Claude Code, in this order:
+
+1. **Plan first.** The agent checked the real Feed, then asked me 20 questions until the spec was fixed. I overruled it on three points: native builds, tests on Android, and a Skia intro.
+2. **One issue, one agent.** I cut the spec into GitHub issues. Each issue went to an agent in its own git worktree, as one commit and one pull request, stacked on the pull request of its blocker.
+3. **Checks on every pull request.** Jest ran the domain rules. A separate agent reviewed the code of most pull requests; four agents skipped that review, and the coordinator reported it. The Argent test of the story passed twice on iOS and twice on Android.
+4. **One integration.** One pull request merged the stack into `main`. Its review found four problems; each became a ticket.
+5. **I decide, agents build.** I made the product decisions and merged. The agents wrote the code, the tests and the pull request texts. Their rules are in [`AGENTS.md`](AGENTS.md).
+
+The cost of this order is in the Time section: the plan and the rules took the first 97 minutes.

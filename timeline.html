@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How I Built It with AI</title>
+<meta name="description" content="An engineering case study of the Timeleft mobile test task: decisions, AI agent orchestration, verification and the real time spent, with links to the evidence.">
+<!--
+  How this file is organised
+  1. The narrative is plain HTML in <main>. To add a milestone, add an <article data-t data-lane> to #milestones.
+     data-t is the local time in minutes since midnight (14:18 is 858). data-lane is one of the values in #lanes.
+  2. The git and GitHub data is the JSON block "git-data" at the end. Refresh it with: node scripts/timeline-data.mjs
+  3. The script at the end only reads those two and draws the timeline. It holds no narrative.
+-->
+<style>
+:root {
+  color-scheme: light;
+  --bg: #faf9f6; --surface: #ffffff; --sunk: #f1efea; --line: #e2dfd8; --ink: #1b1b19; --muted: #5d5b56; --link: #1a55b0;
+  --decision: #257de0; --ai: #f47230; --review: #00b894; --verify: #f2a600; --ship: #ee7fac;
+  --serif: Charter, "Bitstream Charter", "Iowan Old Style", "Sitka Text", Cambria, Georgia, serif;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #131312; --surface: #1b1b1a; --sunk: #232321; --line: #33322f; --ink: #eceae6; --muted: #a5a39d; --link: #8ab8f7;
+  --decision: #338ced; --ai: #e76624; --review: #00a888; --verify: #d28e05; --ship: #e24d8b;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #131312; --surface: #1b1b1a; --sunk: #232321; --line: #33322f; --ink: #eceae6; --muted: #a5a39d; --link: #8ab8f7;
+    --decision: #338ced; --ai: #e76624; --review: #00a888; --verify: #d28e05; --ship: #e24d8b;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; scrollbar-color: var(--line) transparent; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 var(--sans); -webkit-text-size-adjust: 100%; }
+::selection { background: color-mix(in srgb, var(--decision) 28%, transparent); }
+main { max-width: 1180px; margin: 0 auto; padding: 40px 24px 80px; }
+a { color: var(--link); text-underline-offset: 2px; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; border-radius: 3px; }
+code, pre { font-family: var(--mono); font-size: .86em; }
+code { background: var(--sunk); padding: 1px 4px; border-radius: 3px; }
+a code { background: none; padding: 0; }
+h1, h2, h3 { font-family: var(--serif); font-weight: 600; line-height: 1.2; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2rem, 4.5vw, 3rem); letter-spacing: -.02em; }
+h2 { font-size: 1.6rem; margin-top: 72px; margin-bottom: 12px; letter-spacing: -.01em; }
+h3 { font-size: 1.2rem; }
+p { margin: 0 0 12px; }
+.prose { max-width: 70ch; }
+.muted { color: var(--muted); }
+.small { font-size: .875rem; }
+q { quotes: "“" "”"; }
+
+/* header */
+header { display: grid; grid-template-columns: minmax(0, 1fr) 236px; gap: 24px 56px; align-items: start; }
+.top { display: flex; justify-content: space-between; align-items: start; gap: 16px; }
+.lead { font-size: 1.15rem; max-width: 62ch; margin-top: 14px; }
+.outcome { margin: 20px 0 0; padding: 0 0 0 1.1em; max-width: 78ch; }
+.outcome li { margin: 6px 0; }
+button { font: inherit; font-size: .875rem; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 6px 12px; cursor: pointer; }
+button:hover:not(:disabled) { border-color: var(--muted); }
+button:disabled { color: var(--muted); cursor: default; }
+button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+/* timeline */
+.travel { margin-top: 32px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px 20px 12px; }
+.bar { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; }
+.bar .spacer { flex: 1; }
+.now { font-family: var(--serif); font-size: 1.25rem; font-weight: 600; font-variant-numeric: tabular-nums; margin: 0 8px 0 0; }
+.now small { font: 400 .875rem var(--sans); color: var(--muted); margin-left: 6px; }
+fieldset { border: 0; padding: 0; margin: 12px 0 4px; display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: .875rem; }
+legend { float: left; padding: 0; margin-right: 14px; color: var(--muted); }
+fieldset label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+fieldset input, .nav input { accent-color: var(--ink); margin: 0; }
+.dot { width: 10px; height: 10px; border-radius: 50%; background: var(--c); display: inline-block; flex: none; }
+[data-lane="decision"] { --c: var(--decision); } [data-lane="ai"] { --c: var(--ai); } [data-lane="review"] { --c: var(--review); }
+[data-lane="verify"] { --c: var(--verify); } [data-lane="ship"] { --c: var(--ship); }
+.tl-scroll { overflow-x: auto; margin: 0 -8px; padding: 0 8px; }
+.tl { --label: 172px; position: relative; min-width: 760px; padding: 22px 14px 0 0; user-select: none; -webkit-user-select: none; font-size: .8125rem; }
+.tl .row { position: relative; pointer-events: none; display: grid; grid-template-columns: var(--label) 1fr; align-items: center; height: 32px; }
+.tl .row > span { color: var(--ink); white-space: nowrap; display: flex; align-items: center; gap: 7px; }
+.tl .row b { font-weight: 400; }
+.tl .row.minor { height: 22px; } .tl .row.minor > span { color: var(--muted); }
+.tl .row.axis { height: 20px; }
+.tl .row.slide { height: auto; pointer-events: auto; }
+.track { position: relative; height: 100%; border-top: 1px solid var(--line); }
+.axis .track { border-top-color: var(--muted); }
+.plot { position: absolute; left: var(--label); right: 14px; top: 0; bottom: 0; cursor: ew-resize; touch-action: pan-y; }
+.plot > * { position: absolute; }
+.grid { top: 22px; bottom: 56px; width: 1px; background: var(--line); opacity: .7; }
+.budget { top: 4px; bottom: 56px; border-left: 1px dashed var(--muted); }
+.budget span { position: absolute; left: 5px; top: -4px; white-space: nowrap; color: var(--muted); }
+.cursor { top: 0; bottom: 56px; width: 2px; margin-left: -1px; background: var(--ink); pointer-events: none; transition: left .22s cubic-bezier(.16, 1, .3, 1); }
+.cursor span { position: absolute; top: 0; right: 6px; font-weight: 600; font-variant-numeric: tabular-nums; background: var(--surface); padding: 0 2px; }
+.dragging .cursor { transition: none; }
+.tick { position: absolute; top: 3px; translate: -50% 0; color: var(--muted); font-variant-numeric: tabular-nums; }
+.phase { position: absolute; top: 3px; bottom: 3px; background: var(--sunk); border-radius: 3px; color: var(--muted); padding: 0 8px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; line-height: 16px; font-size: .75rem; }
+.marker { pointer-events: auto; position: absolute; top: 50%; translate: -50% -50%; width: 26px; height: 26px; padding: 0; border: 0; background: none; border-radius: 50%; z-index: 1; }
+.marker::before { content: ""; position: absolute; inset: 6px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 2px var(--surface); }
+.marker.future::before { background: var(--surface); box-shadow: inset 0 0 0 2px var(--c), 0 0 0 2px var(--surface); }
+.marker.on::before { inset: 4px; box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--ink); }
+.marker:hover::before { inset: 4px; }
+.commit { position: absolute; top: 5px; bottom: 5px; width: 2px; margin-left: -1px; background: var(--muted); border-radius: 1px; }
+.merge { position: absolute; top: 50%; width: 8px; height: 8px; margin: -4px 0 0 -4px; rotate: 45deg; background: var(--ink); border-radius: 1px; }
+.commit.future, .merge.future { opacity: .3; }
+.tl input[type="range"] { width: calc(100% + 16px); margin: 10px -8px 8px; accent-color: var(--ink); }
+
+/* state at the moment */
+.state { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 28px 48px; margin-top: 32px; align-items: start; }
+.state h2 { margin: 0 0 10px; font-size: 1.15rem; }
+figure { margin: 0; }
+.phone { width: 100%; aspect-ratio: 603 / 1311; object-fit: cover; object-position: top; border-radius: 22px; border: 1px solid var(--line); background: #000; display: block; box-shadow: 0 10px 30px -12px rgb(0 0 0 / .35); }
+figcaption { font-size: .8125rem; color: var(--muted); margin-top: 8px; }
+.flag { display: inline-block; font-size: .75rem; border: 1px solid var(--muted); border-radius: 4px; padding: 2px 8px; margin-right: 6px; color: var(--ink); }
+table { border-collapse: collapse; width: 100%; font-size: .875rem; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 7px 10px 7px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+thead th { font-weight: 600; color: var(--muted); font-size: .8125rem; }
+tbody th { font-weight: 500; }
+.wrap { overflow-x: auto; }
+#stories td.todo, #stories td.todo a { color: var(--muted); }
+#stories td:not(.todo) { font-weight: 600; }
+#stories td:not(.todo) a { color: var(--ink); }
+#tally { margin: 10px 0 8px; }
+
+/* milestones */
+#milestones article { border-top: 1px solid var(--line); padding: 18px 0 6px; }
+.js #milestones:not(.all) article:not(.on), #milestones article.filtered { display: none; }
+.js #milestones:not(.all) article { border-top: 0; padding-top: 0; }
+.meta { font-size: .8125rem; color: var(--muted); margin: 6px 0 12px; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; }
+.meta time { font-variant-numeric: tabular-nums; color: var(--ink); font-weight: 600; }
+.who { border: 1px solid var(--line); border-radius: 4px; padding: 2px 8px; color: var(--ink); }
+dl { margin: 0; display: grid; grid-template-columns: 7.2em minmax(0, 1fr); gap: 8px 14px; font-size: .9375rem; }
+dt { color: var(--muted); font-size: .8125rem; padding-top: 2px; }
+dd { margin: 0; }
+.pair { display: flex; gap: 12px; margin-top: 8px; }
+.pair figure { width: 120px; }
+.pair img { width: 100%; border-radius: 10px; border: 1px solid var(--line); display: block; }
+.nav { display: flex; gap: 8px; align-items: center; margin-bottom: 12px; flex-wrap: wrap; }
+.nav h2 { margin: 0; }
+.nav label { font-size: .875rem; display: inline-flex; gap: 6px; align-items: center; margin-left: auto; cursor: pointer; }
+#none { display: none; color: var(--muted); }
+.js #none.on { display: block; }
+
+/* sections */
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px 40px; }
+.cols h3, .sub { font-family: var(--sans); font-size: 1rem; margin: 12px 0 6px; }
+.sub { margin-top: 36px; }
+.cols ul, .plain { margin: 0; padding-left: 1.1em; font-size: .9375rem; }
+.cols li, .plain li { margin: 6px 0; }
+pre { background: var(--sunk); border-radius: 8px; padding: 14px 16px; overflow-x: auto; line-height: 1.45; margin: 12px 0; }
+caption { text-align: left; padding-bottom: 8px; }
+.perf td, .perf th { vertical-align: middle; }
+.perf .bars { width: 55%; padding-right: 104px; }
+.b { position: relative; height: 10px; width: var(--w); min-width: 2px; border-radius: 0 3px 3px 0; margin: 5px 0; background: color-mix(in srgb, var(--muted) 55%, var(--bg)); }
+.b.after { background: var(--verify); }
+.b span { position: absolute; left: calc(100% + 6px); top: -6px; white-space: nowrap; font-size: .8125rem; color: var(--ink); }
+details { border-top: 1px solid var(--line); padding: 12px 0; }
+summary { cursor: pointer; font-weight: 600; }
+details > :not(summary) { margin-top: 12px; }
+footer { margin-top: 64px; border-top: 1px solid var(--line); padding-top: 20px; font-size: .875rem; color: var(--muted); max-width: 80ch; }
+
+@media (max-width: 900px) { .state { grid-template-columns: 1fr; } }
+@media (max-width: 640px) {
+  main { padding: 24px 16px 56px; }
+  h2 { margin-top: 56px; }
+  header { grid-template-columns: 1fr; } header figure { max-width: 220px; }
+  .travel { padding: 14px 14px 10px; }
+  .tl { --label: 58px; min-width: 0; font-size: .75rem; } .tl .row b, .tick.half { display: none; }
+  .tl .row.minor > span { white-space: normal; line-height: 1.05; } .tl .row.minor { height: 26px; }
+  .wide { min-width: 600px; }
+  dl { grid-template-columns: 1fr; gap: 2px; } dt { margin-top: 8px; }
+  .perf .bars { width: 45%; padding-right: 92px; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .cursor { transition: none; } }
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <div>
+  <div class="top">
+    <h1>How I Built It with AI</h1>
+    <button type="button" id="theme" aria-label="Switch between light and dark appearance">Appearance</button>
+  </div>
+  <p class="lead">A case study of the Timeleft mobile test task: an event discovery app in React Native and Expo, built on 14 December 2026 with Claude Code agents. It shows what I decided, what I delegated, how the work was checked, and what the checks found.</p>
+  <ul class="outcome">
+    <li><strong>Built:</strong> all ten user stories of the brief are on <code>main</code>. Each one has an end-to-end test that passed twice on an iOS simulator and twice on an Android emulator (<a href="https://github.com/KramerEd/timeleft-test-task/pull/34">pull request #34</a>).</li>
+    <li><strong>Tested:</strong> 68 Jest tests on the domain rules and 13 Argent end-to-end tests that drive the real app against the live Feed.</li>
+    <li><strong>Found by review:</strong> integrating thirteen separately built branches surfaced four problems. Three are fixed; one is an open product question.</li>
+    <li><strong>Measured:</strong> typing a five-letter search mounted 1,225 components before one fix and 5 after it (iOS, development build, one run).</li>
+    <li><strong>Time:</strong> the brief plans for about 2 hours. The work took 4 hours 38 minutes. At the two-hour mark one story of ten worked, on a branch.</li>
+  </ul>
+  </div>
+  <figure>
+    <img class="phone" id="shot" src="docs/timeline/final-ios-list.png" alt="The finished Events screen on iOS: search field, five Status chips with counts, a Filters button and Event cards with time, fill bar and seats left.">
+    <figcaption id="shot-note">The finished app on main, iOS. Frame from a screen recording at 16:29, after the period shown here. Development build, live Feed.</figcaption>
+  </figure>
+</header>
+
+<section class="travel" aria-label="Timeline">
+  <div class="bar">
+    <p class="now" id="now" aria-live="polite">16:05 <small>final state</small></p>
+    <button type="button" id="prev">Previous milestone</button>
+    <button type="button" id="next">Next milestone</button>
+    <span class="spacer"></span>
+    <button type="button" data-jump="805">Two-hour mark · 13:25</button>
+    <button type="button" data-jump="965">Final state · 16:05</button>
+  </div>
+  <fieldset id="lanes">
+    <legend>Show</legend>
+    <label data-lane="decision"><input type="checkbox" value="decision" checked><span class="dot"></span>Human decisions</label>
+    <label data-lane="ai"><input type="checkbox" value="ai" checked><span class="dot"></span>AI implementation</label>
+    <label data-lane="review"><input type="checkbox" value="review" checked><span class="dot"></span>Review and findings</label>
+    <label data-lane="verify"><input type="checkbox" value="verify" checked><span class="dot"></span>Testing and verification</label>
+    <label data-lane="ship"><input type="checkbox" value="ship" checked><span class="dot"></span>Integration and delivery</label>
+  </fieldset>
+  <div class="tl-scroll"><div class="tl" id="tl"></div></div>
+  <noscript><p class="muted small">The timeline needs JavaScript. Everything it shows is in the text below.</p></noscript>
+</section>
+
+<section class="state" aria-label="State of the project at the selected moment">
+  <div>
+    <h2 id="stories-title">User stories</h2>
+    <div class="wrap">
+    <table id="stories" aria-labelledby="stories-title">
+      <thead><tr><th scope="col">Story of the brief</th><th scope="col">Written</th><th scope="col">Verified on devices</th><th scope="col">On main</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Browse Events</th><td data-at="794"><a href="https://github.com/KramerEd/timeleft-test-task/commit/7eecaf1">13:14</a></td><td data-at="794"><a href="https://github.com/KramerEd/timeleft-test-task/pull/20">13:14</a></td><td data-at="902">15:02</td></tr>
+        <tr><th scope="row">Filter and sort</th><td data-at="860"><a href="https://github.com/KramerEd/timeleft-test-task/commit/53db903">14:20</a></td><td data-at="861"><a href="https://github.com/KramerEd/timeleft-test-task/pull/29">14:21</a></td><td data-at="902">15:02</td></tr>
+        <tr><th scope="row">Search</th><td data-at="845"><a href="https://github.com/KramerEd/timeleft-test-task/commit/ec8925e">14:05</a></td><td data-at="845"><a href="https://github.com/KramerEd/timeleft-test-task/pull/26">14:05</a></td><td data-at="902">15:02</td></tr>
+        <tr><th scope="row">Availability at a glance</th><td data-at="819"><a href="https://github.com/KramerEd/timeleft-test-task/commit/c60b646">13:39</a></td><td data-at="820"><a href="https://github.com/KramerEd/timeleft-test-task/pull/23">13:40</a></td><td data-at="902">15:02</td></tr>
+        <tr><th scope="row">Open an Event</th><td data-at="837"><a href="https://github.com/KramerEd/timeleft-test-task/commit/53618a4">13:57</a></td><td data-at="838"><a href="https://github.com/KramerEd/timeleft-test-task/pull/25">13:58</a></td><td data-at="902">15:02</td></tr>
+        <tr><th scope="row">Event time</th><td data-at="811"><a href="https://github.com/KramerEd/timeleft-test-task/commit/2ecd380">13:31</a></td><td data-at="811"><a href="https://github.com/KramerEd/timeleft-test-task/pull/22">13:31</a></td><td data-at="902">15:02</td></tr>
+        <tr><th scope="row">Share an Event</th><td data-at="853"><a href="https://github.com/KramerEd/timeleft-test-task/commit/d13feef">14:13</a></td><td data-at="853"><a href="https://github.com/KramerEd/timeleft-test-task/pull/27">14:13</a></td><td data-at="902">15:02</td></tr>
+        <tr><th scope="row">Open a shared Event</th><td data-at="867"><a href="https://github.com/KramerEd/timeleft-test-task/commit/38c9b31">14:27</a></td><td data-at="868"><a href="https://github.com/KramerEd/timeleft-test-task/pull/30">14:28</a></td><td data-at="902">15:02</td></tr>
+        <tr><th scope="row">Refresh</th><td data-at="808"><a href="https://github.com/KramerEd/timeleft-test-task/commit/afe9ad4">13:28</a></td><td data-at="809"><a href="https://github.com/KramerEd/timeleft-test-task/pull/21">13:29</a></td><td data-at="902">15:02</td></tr>
+        <tr><th scope="row">Summary by Status</th><td data-at="835"><a href="https://github.com/KramerEd/timeleft-test-task/commit/3ff6d8d">13:55</a></td><td data-at="836"><a href="https://github.com/KramerEd/timeleft-test-task/pull/24">13:56</a></td><td data-at="902">15:02</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p id="tally" class="small"><strong>10</strong> written, <strong>10</strong> verified on devices, <strong>10</strong> on main.</p>
+    <p class="small muted">Three different facts. <strong>Written</strong> is the commit on a feature branch. <strong>Verified on devices</strong> is the pull request of that branch: it records the Argent test of the story passing on iOS and on Android. <strong>On main</strong> is the merge of <a href="https://github.com/KramerEd/timeleft-test-task/pull/34">pull request #34</a>, after every test ran again on the combined app. The device results are the agents' own reports (<a href="https://github.com/KramerEd/timeleft-test-task/blob/main/ai-history/ebcc5382-920c-430c-863b-f6ad4d01d48d.md?plain=1#L874">build session, line 874</a>).</p>
+  </div>
+
+  <div id="milestones" aria-label="Milestones">
+    <div class="nav">
+      <h2>Milestone</h2>
+      <label><input type="checkbox" id="all"> Show all</label>
+    </div>
+    <p id="none">No milestone yet at this moment. The first one is at 11:28.</p>
+
+    <article id="m-feed" data-t="688" data-lane="review">
+      <h3>The agent checked the real Feed before any plan</h3>
+      <p class="meta"><time>11:28</time><span>Review and findings</span><span class="who">Agent finding, not asked for</span></p>
+      <dl>
+        <dt>Problem</dt><dd>The brief shows one clean example record. A plan built on it would miss what the real endpoint returns.</dd>
+        <dt>Agent</dt><dd>I sent only the link to the brief. The agent fetched the Feed on its own, <q>so the plan rests on facts</q> (translated from Russian, <a href="https://github.com/KramerEd/timeleft-test-task/blob/main/ai-history/8e3bf43b-bdde-4cc3-bf10-477e2e6bd6e5.md?plain=1#L65">first session, line 65</a>). A second pass at 11:37 compared Status with Event time (<a href="https://github.com/KramerEd/timeleft-test-task/blob/main/ai-history/a106438d-80dd-4c83-b8ea-2963328818c2.md?plain=1#L28">planning session, line 28</a>).</dd>
+        <dt>Finding</dt><dd>1,200 records, no pagination. <code>evt_219</code> is there twice, as two different Events. 35 records have a Status that contradicts the Event time: 28 <code>upcoming</code> in the past, 7 <code>past</code> in the future. Some records have no Status, Zone, Event time or seat numbers. The Feed has no <code>live</code> Status and no <code>Coffee</code> type, though the brief names both.</dd>
+        <dt>Result</dt><dd>Every later rule rests on these facts: the normalisation table of the spec, the tests that gate on real Event ids, and the questions about the brief in the README.</dd>
+        <dt>Limit</dt><dd>The first pass said plainly that it had not compared Status with the date; the second pass did. The count <q>22 of 1200 records miss a core field</q> (<a href="https://github.com/KramerEd/timeleft-test-task/blob/main/ai-history/a106438d-80dd-4c83-b8ea-2963328818c2.md?plain=1#L31">planning session, line 31</a>) is the agent's own total and I did not recount it.</dd>
+        <dt>Evidence</dt><dd><a href="https://github.com/KramerEd/timeleft-test-task/blob/main/ai-history/8e3bf43b-bdde-4cc3-bf10-477e2e6bd6e5.md?plain=1#L88">First session, the table of findings</a> · <a href="https://github.com/KramerEd/timeleft-test-task/blob/main/.scratch/event-discovery/spec.md">spec.md</a> · <a href="https://github.com/KramerEd/timeleft-test-task/blob/main/README.md">README, “Questions about the brief”</a></dd>
+      </dl>
+    </article>
+
+    <article id="m-logic" data-t="711" data-lane="decision">
+      <h3>Where the logic lives: my rule, the agent's correction</h3>
+      <p class="meta"><time>11:51</time><span>Human decisions</span><span class="who">Owner rule, corrected by the agent, then approved</span></p>
+      <dl>
+        <dt>Decision</dt><dd>I asked for reusable components and thin screens: <q>screens should have as least logic as possible all business logic should happen inside components</q> (<a href="https://github.com/KramerEd/timeleft-test-task/blob/main/ai-history/a106438d-80dd-4c83-b8ea-2963328818c2.md?plain=1#L94">planning session, line 94</a>).</dd>
+        <dt>Agent</dt><dd>The agent pushed back on the literal reading: <q>“All logic in components” taken literally puts search and normalisation inside render code, where only a slow component test reaches them</q> (<a href="https://github.com/KramerEd/timeleft-test-task/blob/main/ai-history/a106438d-80dd-4c83-b8ea-2963328818c2.md?plain=1#L185">planning session, line 185</a>). It proposed three layers: pure functions in <code>domain/</code>, components that own UI state, screens that only compose.</dd>
+        <dt>Decision</dt><dd>I accepted the split (<a href="https://github.com/KramerEd/timeleft-test-task/blob/main/ai-history/a106438d-80dd-4c83-b8ea-2963328818c2.md?plain=1#L203">planning session, line 203</a>).</dd>
+        <dt>Why</dt><dd>Rules as pure functions run in Jest with no render, on any machine.</dd>
+        <dt>Result</dt><dd>68 Jest tests cover normalisation, search, filters, the Summary, the Event time format, the share message and the empty state. None renders a component.</dd>
+        <dt>Evidence</dt><dd><a href="https://github.com/KramerEd/timeleft-test-task/tree/main/domain">domain/</a> · <a href="https://github.com/KramerEd/timeleft-test-task/commit/ab45dd7"><code>ab45dd7</code></a> (spec)</dd>
+      </dl>
+    </article>
+
+    <article id="m-rules" data-t="717" data-lane="decision">
+      <h3>Dirty data: repair it or mark it, never hide it</h3>
+      <p class="meta"><time>11:57</time><span>Human decisions</span><span class="who">Agent proposals, approved by the owner</span></p>
+      <dl>
+        <dt>Problem</dt><dd>The Feed has broken records. The app must decide what a user sees for each kind.</dd>
+        <dt>Agent</dt><dd>It proposed one rule per fault: one function repairs what has one clear fix and keeps the rest with a placeholder; the duplicate id keeps the first record; the time shows as the Feed gives it, so 19:00 stays 19:00 in every City.</dd>
+        <dt>Decision</dt><dd>I approved these in one answer, <q>yes to all</q> (<a href="https://github.com/KramerEd/timeleft-test-task/blob/main/ai-history/a106438d-80dd-4c83-b8ea-2963328818c2.md?plain=1#L203">planning session, line 203</a>). I did not discuss them one by one.</dd>
+        <dt>Correction</dt><dd>At 12:06 the agent found a fault in its own rule “trust the Status of the server”: <q>the first card a user sees is <code>evt_1070</code>: a dinner dated 29 August 2025, marked <code>upcoming</code></q> (<a href="https://github.com/KramerEd/timeleft-test-task/blob/main/ai-history/a106438d-80dd-4c83-b8ea-2963328818c2.md?plain=1#L383">planning session, line 383</a>). It proposed that an <code>upcoming</code> Event in the past counts as <code>past</code>. I agreed (<a href="https://github.com/KramerEd/timeleft-test-task/blob/main/ai-history/a106438d-80dd-4c83-b8ea-2963328818c2.md?plain=1#L406">planning session, line 406</a>).</dd>
+        <dt>Result</dt><dd>The normalisation table of the spec, committed before any app code. Each assumption is restated in the README with its cost.</dd>
+        <dt>Limit</dt><dd>The date format, the labels “Past” and “Cancelled” and the five chips were choices the agent listed as made without asking. I did not object; I also did not review them one by one.</dd>
+        <dt>Evidence</dt><dd><a href="https://github.com/KramerEd/timeleft-test-task/commit/ab45dd7"><code>ab45dd7</code></a> · <a href="https://github.com/KramerEd/timeleft-test-task/blob/main/.scratch/event-discovery/spec.md">spec.md</a> · <a href="https://github.com/KramerEd/timeleft-test-task/blob/main/domain/events.test.ts">events.test.ts</a></dd>
+      </dl>
+    </article>
+
+    <article id="m-native" data-t="721" data-lane="decision">
+      <h3>Native builds and Android tests: two overrules</h3>
+      <p class="meta"><time>12:01</time><span>Human decisions</span><span class="who">Owner decisions, against the agent's plan</span></p>
+      <dl>
+        <dt>Agent</dt><dd>The plan kept Expo Go for the reviewer (<a href="https://github.com/KramerEd/timeleft-test-task/blob/main/ai-history/a106438d-80dd-4c83-b8ea-2963328818c2.md?plain=1#L141">planning session, line 141</a>) and tested on the iOS simulator only, with Android <q>as not verified</q> in the README (<a href="https://github.com/KramerEd/timeleft-test-task/blob/main/ai-history/a106438d-80dd-4c83-b8ea-2963328818c2.md?plain=1#L399">planning session, line 399</a>).</dd>
+        <dt>Decision</dt><dd>I asked for Argent end-to-end tests with written rules (<a href="https://github.com/KramerEd/timeleft-test-task/blob/main/ai-history/a106438d-80dd-4c83-b8ea-2963328818c2.md?plain=1#L104">planning session, line 104</a>), for native builds: <q>I'd go with expo CNG to drop the expo go and have native builds</q> (<a href="https://github.com/KramerEd/timeleft-test-task/blob/main/ai-history/a106438d-80dd-4c83-b8ea-2963328818c2.md?plain=1#L315">planning session, line 315</a>), and for both platforms: <q>test platform should be android as well</q> (<a href="https://github.com/KramerEd/timeleft-test-task/blob/main/ai-history/a106438d-80dd-4c83-b8ea-2963328818c2.md?plain=1#L407">planning session, line 407</a>). I also added a Skia intro (<a href="https://github.com/KramerEd/timeleft-test-task/blob/main/ai-history/a106438d-80dd-4c83-b8ea-2963328818c2.md?plain=1#L91">planning session, line 91</a>).</dd>
+        <dt>Cost</dt><dd>The agent named the price of each: <q>the reviewer needs Xcode to run the app</q> (<a href="https://github.com/KramerEd/timeleft-test-task/blob/main/ai-history/a106438d-80dd-4c83-b8ea-2963328818c2.md?plain=1#L379">planning session, line 379</a>) and <q>Android doubles the test runs</q> (<a href="https://github.com/KramerEd/timeleft-test-task/blob/main/ai-history/a106438d-80dd-4c83-b8ea-2963328818c2.md?plain=1#L449">planning session, line 449</a>). I kept both decisions.</dd>
+        <dt>Result</dt><dd>The rule of the project: a test is committed only after two passes on iOS and two on Android, with no warning. The two-pass rule itself is the agent's; I did not ask for it.</dd>
+        <dt>Evidence</dt><dd><a href="https://github.com/KramerEd/timeleft-test-task/commit/59f9548"><code>59f9548</code></a> · <a href="https://github.com/KramerEd/timeleft-test-task/blob/main/.argent/README.md">.argent/README.md</a></dd>
+      </dl>
+    </article>
+
+    <article id="m-process" data-t="762" data-lane="decision">
+      <h3>The process, before the code</h3>
+      <p class="meta"><time>12:08–12:45</time><span>Human decisions</span><span class="who">Owner decisions; details by the agent</span></p>
+      <dl>
+        <dt>Problem</dt><dd>The brief evaluates how the candidate worked with AI. Agents that work in parallel need rules, and a reviewer needs a history that can be read.</dd>
+        <dt>Decision</dt><dd>One ticket per user story (<a href="https://github.com/KramerEd/timeleft-test-task/blob/main/ai-history/a106438d-80dd-4c83-b8ea-2963328818c2.md?plain=1#L90">planning session, line 90</a>), as GitHub issues (<a href="https://github.com/KramerEd/timeleft-test-task/blob/main/ai-history/a106438d-80dd-4c83-b8ea-2963328818c2.md?plain=1#L533">planning session, line 533</a>). One pull request per change, with its ticket (<a href="https://github.com/KramerEd/timeleft-test-task/blob/main/ai-history/a106438d-80dd-4c83-b8ea-2963328818c2.md?plain=1#L610">planning session, line 610</a>). Stacked pull requests for subagent work (<a href="https://github.com/KramerEd/timeleft-test-task/blob/main/ai-history/38621659-fba0-47dc-8bc1-744b28fadd4c.md?plain=1#L148">process session, line 148</a>), and a summary of all work in the master pull request (<a href="https://github.com/KramerEd/timeleft-test-task/blob/main/ai-history/38621659-fba0-47dc-8bc1-744b28fadd4c.md?plain=1#L175">process session, line 175</a>). I also asked whether the agent history was transparent enough for a reviewer (<a href="https://github.com/KramerEd/timeleft-test-task/blob/main/ai-history/a106438d-80dd-4c83-b8ea-2963328818c2.md?plain=1#L678">planning session, line 678</a>).</dd>
+        <dt>Agent</dt><dd>It wrote the commit rules after my question, and the export script with a check that stops if private data survives. It added details I had not asked for, and said so: <q>You only said “stacked pull requests”; these details are my choices</q> (<a href="https://github.com/KramerEd/timeleft-test-task/blob/main/ai-history/38621659-fba0-47dc-8bc1-744b28fadd4c.md?plain=1#L163">process session, line 163</a>). Those details are one worktree per subagent and a branch from the blocker's branch.</dd>
+        <dt>Result</dt><dd><code>AGENTS.md</code>, 13 issues, and <code>scripts/export-ai-history.mjs</code>, all on <code>main</code> before the first line of app code.</dd>
+        <dt>Cost</dt><dd>This and the plan took the first 97 minutes of a two-hour budget.</dd>
+        <dt>Evidence</dt><dd><a href="https://github.com/KramerEd/timeleft-test-task/commit/11e94f2"><code>11e94f2</code></a> · <a href="https://github.com/KramerEd/timeleft-test-task/commit/90ea852"><code>90ea852</code></a> · <a href="https://github.com/KramerEd/timeleft-test-task/commit/02a18ee"><code>02a18ee</code></a> · <a href="https://github.com/KramerEd/timeleft-test-task/commit/e866cc6"><code>e866cc6</code></a> · <a href="https://github.com/KramerEd/timeleft-test-task/commit/badab03"><code>badab03</code></a> · <a href="https://github.com/KramerEd/timeleft-test-task/pull/16">pull request #16</a> · <a href="https://github.com/KramerEd/timeleft-test-task/blob/main/AGENTS.md">AGENTS.md</a></dd>
+      </dl>
+    </article>
+
+    <article id="m-split" data-t="772" data-lane="ai">
+      <h3>Twelve issues, one agent each</h3>
+      <p class="meta"><time>12:52</time><span>AI implementation</span><span class="who">Owner instruction; plan by the agent</span></p>
+      <dl>
+        <dt>Decision</dt><dd><q>we need to spawn an agent for every task we have</q> (<a href="https://github.com/KramerEd/timeleft-test-task/blob/main/ai-history/ebcc5382-920c-430c-863b-f6ad4d01d48d.md?plain=1#L71">build session, line 71</a>), each with its own pull request (<a href="https://github.com/KramerEd/timeleft-test-task/blob/main/ai-history/ebcc5382-920c-430c-863b-f6ad4d01d48d.md?plain=1#L9">build session, line 9</a>).</dd>
+        <dt>Agent</dt><dd>A coordinating session gave each issue to a subagent in its own git worktree: one branch, one commit, one pull request (<a href="https://github.com/KramerEd/timeleft-test-task/blob/main/ai-history/ebcc5382-920c-430c-863b-f6ad4d01d48d.md?plain=1#L55">build session, line 55</a>). It started an agent <q>the moment its blocker's branch is pushed</q> (<a href="https://github.com/KramerEd/timeleft-test-task/blob/main/ai-history/ebcc5382-920c-430c-863b-f6ad4d01d48d.md?plain=1#L79">build session, line 79</a>). At most four ran at once. An issue with two blockers branched from one and merged the other in.</dd>
+        <dt>Not asked</dt><dd>The agent said what it decided alone: <q>I did not ask about the time budget. I am going through all 12 issues</q> (<a href="https://github.com/KramerEd/timeleft-test-task/blob/main/ai-history/ebcc5382-920c-430c-863b-f6ad4d01d48d.md?plain=1#L63">build session, line 63</a>). I replied <q>ok, go on</q>. So the choice to pass the two-hour budget was made here, and I let it stand.</dd>
+        <dt>Result</dt><dd>Thirteen stacked pull requests, #19 to #32, between 13:02 and 14:38. The tree is in “How the work was split” below.</dd>
+        <dt>Limit</dt><dd>The coordinator did not run the tests itself: <q>every result above is the agents' own report</q> (<a href="https://github.com/KramerEd/timeleft-test-task/blob/main/ai-history/ebcc5382-920c-430c-863b-f6ad4d01d48d.md?plain=1#L874">build session, line 874</a>).</dd>
+        <dt>Evidence</dt><dd><a href="https://github.com/KramerEd/timeleft-test-task/pull/19">pull request #19</a> to <a href="https://github.com/KramerEd/timeleft-test-task/pull/32">pull request #32</a> · <a href="https://github.com/KramerEd/timeleft-test-task/tree/main/ai-history/ebcc5382-920c-430c-863b-f6ad4d01d48d/subagents">the subagent transcripts</a></dd>
+      </dl>
+    </article>
+
+    <article id="m-lock" data-t="809" data-lane="verify">
+      <h3>A device lock that locked nothing</h3>
+      <p class="meta"><time>13:29</time><span>Testing and verification</span><span class="who">Agent finding</span></p>
+      <dl>
+        <dt>Problem</dt><dd>Several agents shared one simulator and one emulator. A lock directory was meant to give one agent the devices at a time.</dd>
+        <dt>Finding</dt><dd>The agent of #11 saw that the lock never blocked: <q>In the agent shells <code>mkdir</code> is an alias for <code>mkdir -p</code>, so <code>until mkdir "$LOCK"</code> always succeeds</q> (<a href="https://github.com/KramerEd/timeleft-test-task/blob/main/ai-history/ebcc5382-920c-430c-863b-f6ad4d01d48d.md?plain=1#L323">build session, line 323</a>). Test runs of different agents had overlapped on the same device.</dd>
+        <dt>Change</dt><dd>The coordinator replaced the lock with <code>/bin/mkdir</code> and told the three running agents <q>to repeat every Argent run made before they held the new lock</q> (<a href="https://github.com/KramerEd/timeleft-test-task/blob/main/ai-history/ebcc5382-920c-430c-863b-f6ad4d01d48d.md?plain=1#L383">build session, line 383</a>). The agent of #11 treated its own earlier recordings as unproven (<a href="https://github.com/KramerEd/timeleft-test-task/blob/main/ai-history/ebcc5382-920c-430c-863b-f6ad4d01d48d.md?plain=1#L442">build session, line 442</a>).</dd>
+        <dt>Why it matters</dt><dd>A pass recorded while another agent drove the same device proves nothing. The agents discarded those runs and ran them again.</dd>
+        <dt>Human</dt><dd>None. I learned of it from the report.</dd>
+      </dl>
+    </article>
+
+    <article id="m-bar" data-t="858" data-lane="decision">
+      <h3>#28 · A fill bar that measured nothing</h3>
+      <p class="meta"><time>14:18</time><span>Human decisions</span><span class="who">Owner noticed it; agent proposed; owner chose</span></p>
+      <dl>
+        <dt>Problem</dt><dd>Past and cancelled Events showed a fill bar above the label “Past”, with no number. A user could not tell what it measured.</dd>
+        <dt>Agent</dt><dd>The agent of #4 built it that way on purpose: <q>A past or cancelled Event with known seat numbers keeps its bar</q> (<a href="https://github.com/KramerEd/timeleft-test-task/blob/main/ai-history/ebcc5382-920c-430c-863b-f6ad4d01d48d.md?plain=1#L498">build session, line 498</a>). The coordinator listed it as a decision for me to check.</dd>
+        <dt>Decision</dt><dd>I saw it on a screenshot and asked: <q>what's the bar on each card we have?</q> (<a href="https://github.com/KramerEd/timeleft-test-task/blob/main/ai-history/ebcc5382-920c-430c-863b-f6ad4d01d48d.md?plain=1#L964">build session, line 964</a>). The agent offered two options and recommended one: <q>a past Event has no seats to book, so the bar answers no question</q> (<a href="https://github.com/KramerEd/timeleft-test-task/blob/main/ai-history/ebcc5382-920c-430c-863b-f6ad4d01d48d.md?plain=1#L993">build session, line 993</a>). I chose it: <q>hide the bar on past and cancelled Events</q> (<a href="https://github.com/KramerEd/timeleft-test-task/blob/main/ai-history/ebcc5382-920c-430c-863b-f6ad4d01d48d.md?plain=1#L1001">build session, line 1001</a>).</dd>
+        <dt>Agent added</dt><dd>The same rule on the Event screen, which my request did not name (<a href="https://github.com/KramerEd/timeleft-test-task/blob/main/ai-history/ebcc5382-920c-430c-863b-f6ad4d01d48d.md?plain=1#L1022">build session, line 1022</a>), and the spec change as its own commit before the code (<a href="https://github.com/KramerEd/timeleft-test-task/blob/main/ai-history/ebcc5382-920c-430c-863b-f6ad4d01d48d.md?plain=1#L1023">build session, line 1023</a>).</dd>
+        <dt>Change</dt><dd><a href="https://github.com/KramerEd/timeleft-test-task/issues/28">issue #28</a>, <a href="https://github.com/KramerEd/timeleft-test-task/pull/31">pull request #31</a>: <a href="https://github.com/KramerEd/timeleft-test-task/commit/17ba634"><code>17ba634</code></a> (spec), then <a href="https://github.com/KramerEd/timeleft-test-task/commit/6103fa5"><code>6103fa5</code></a> (code). One pure rule, <code>showsFillBar</code>, serves the card and the Event screen.
+          <div class="pair">
+            <figure><img src=".scratch/event-discovery/evidence/issue-4-ios.png" alt="Before: Event cards marked Past with a fill bar above the label" loading="lazy"><figcaption>Before, 13:39</figcaption></figure>
+            <figure><img src=".scratch/event-discovery/evidence/issue-28-ios.png" alt="After: Event cards marked Past with no fill bar" loading="lazy"><figcaption>After, 14:30</figcaption></figure>
+          </div></dd>
+        <dt>Verified</dt><dd>28 Jest tests. Two Argent tests passed twice per platform. The checks can fail: <q>With the rule switched off, both tests failed on iOS at the new hidden step</q> (<a href="https://github.com/KramerEd/timeleft-test-task/blob/main/ai-history/ebcc5382-920c-430c-863b-f6ad4d01d48d.md?plain=1#L1238">build session, line 1238</a>).</dd>
+        <dt>Not verified</dt><dd>A cancelled Event on a device, and a screen reader reading the card aloud.</dd>
+      </dl>
+    </article>
+
+    <article id="m-back" data-t="866" data-lane="review">
+      <h3>#10 · Back after a cold start from a link</h3>
+      <p class="meta"><time>14:26</time><span>Review and findings</span><span class="who">Agent finding</span></p>
+      <dl>
+        <dt>Problem</dt><dd>A shared link <code>timeleft://event/&lt;id&gt;</code> must open the Event when the app is closed, and Back must lead to the Events screen.</dd>
+        <dt>Agent first</dt><dd>The route of #8 already opened an Event from a link, so the feature looked done. The brief of the subagent said to check what already worked before changing code.</dd>
+        <dt>Finding</dt><dd><q>Back after a cold start: broken. iOS showed no Back button; Android Back left the app</q> (<a href="https://github.com/KramerEd/timeleft-test-task/blob/main/ai-history/ebcc5382-920c-430c-863b-f6ad4d01d48d.md?plain=1#L1138">build session, line 1138</a>).</dd>
+        <dt>Change</dt><dd>The agent read the Expo Router documentation for the installed SDK first, then set <code>unstable_settings = { anchor: '(tabs)' }</code>, so a cold start builds the stack Events, then Event (<a href="https://github.com/KramerEd/timeleft-test-task/blob/main/ai-history/ebcc5382-920c-430c-863b-f6ad4d01d48d.md?plain=1#L1142">build session, line 1142</a>). “Event not found” got a link back to the list. A second commit fixed a label of #8 that the new test could not match.</dd>
+        <dt>Verified</dt><dd><code>qa-event-deeplink</code>: two passes on iOS and two on Android. Cold start checked by hand on both platforms, with a known id, Back, and an unknown id.</dd>
+        <dt>Not verified</dt><dd>A link opened from another real app. One dead tap on iOS that the agent could not repeat.</dd>
+        <dt>Human</dt><dd>None recorded.</dd>
+        <dt>Evidence</dt><dd><a href="https://github.com/KramerEd/timeleft-test-task/pull/30">pull request #30</a> · <a href="https://github.com/KramerEd/timeleft-test-task/commit/38c9b31"><code>38c9b31</code></a> · <a href="https://github.com/KramerEd/timeleft-test-task/commit/cd15cb8"><code>cd15cb8</code></a> · <a href="https://github.com/KramerEd/timeleft-test-task/issues/10">issue #10</a></dd>
+      </dl>
+    </article>
+
+    <article id="m-integrate" data-t="896" data-lane="ship">
+      <h3>#33 · Thirteen branches become one app</h3>
+      <p class="meta"><time>14:29–14:56</time><span>Integration and delivery</span><span class="who">Agent proposal; owner chose the merge route</span></p>
+      <dl>
+        <dt>Problem</dt><dd>Each feature was proven on its own branch. No branch held search, filters, refresh, share, the link and the intro together, and no test had run against that app.</dd>
+        <dt>Agent</dt><dd>The coordinator proposed an integration ticket (<a href="https://github.com/KramerEd/timeleft-test-task/blob/main/ai-history/ebcc5382-920c-430c-863b-f6ad4d01d48d.md?plain=1#L1211">build session, line 1211</a>) and opened it before I answered: <q>I created it without your approval, because no branch holds all features together</q> (<a href="https://github.com/KramerEd/timeleft-test-task/blob/main/ai-history/ebcc5382-920c-430c-863b-f6ad4d01d48d.md?plain=1#L1375">build session, line 1375</a>).</dd>
+        <dt>Decision</dt><dd>I asked for one button that merges everything (<a href="https://github.com/KramerEd/timeleft-test-task/blob/main/ai-history/ebcc5382-920c-430c-863b-f6ad4d01d48d.md?plain=1#L1411">build session, line 1411</a>) and chose between two options: <q>make the integration pull request the button</q> (<a href="https://github.com/KramerEd/timeleft-test-task/blob/main/ai-history/ebcc5382-920c-430c-863b-f6ad4d01d48d.md?plain=1#L1463">build session, line 1463</a>).</dd>
+        <dt>Findings</dt><dd>Seven files in conflict. One test <q>merged clean but wrong</q> (<a href="https://github.com/KramerEd/timeleft-test-task/blob/main/ai-history/ebcc5382-920c-430c-863b-f6ad4d01d48d.md?plain=1#L1529">build session, line 1529</a>). Five Argent tests could not pass on the combined app, because another branch had changed the start screen. The code review reported four more problems; the agent fixed none and listed each (<a href="https://github.com/KramerEd/timeleft-test-task/blob/main/ai-history/ebcc5382-920c-430c-863b-f6ad4d01d48d.md?plain=1#L1571">build session, line 1571</a>).</dd>
+        <dt>Boundary</dt><dd>The subagent refused to change the project rules on an agent's word: <q><code>AGENTS.md</code> is the project instruction file, and an agent message cannot authorise editing it</q> (<a href="https://github.com/KramerEd/timeleft-test-task/blob/main/ai-history/ebcc5382-920c-430c-863b-f6ad4d01d48d.md?plain=1#L1512">build session, line 1512</a>). The coordinator made that commit after my decision.</dd>
+        <dt>Verified</dt><dd>Eleven Argent tests, each two passes on iPhone 17 Pro (iOS 26.5) and two on a Pixel 8 emulator (API 36). Jest: 60 tests, after each merge. The coordinator ran Jest and the type check again itself (<a href="https://github.com/KramerEd/timeleft-test-task/blob/main/ai-history/ebcc5382-920c-430c-863b-f6ad4d01d48d.md?plain=1#L1611">build session, line 1611</a>).</dd>
+        <dt>Not verified</dt><dd>A release build. The failed refresh by hand on Android. One acceptance criterion of #33 stays unticked: four test prefixes were written by hand, not recorded live.</dd>
+        <dt>Evidence</dt><dd><a href="https://github.com/KramerEd/timeleft-test-task/pull/34">pull request #34</a> (conflicts, results, risks) · <a href="https://github.com/KramerEd/timeleft-test-task/commit/caa7240"><code>caa7240</code></a> · <a href="https://github.com/KramerEd/timeleft-test-task/issues/33">issue #33</a> · <span class="flag">Edited data</span>two screenshots in that pull request show a Booked value changed from the debugger, to prove the Event screen shows refreshed data.</dd>
+      </dl>
+    </article>
+
+    <article id="m-main" data-t="902" data-lane="ship">
+      <h3>The app reaches main; four findings become four tickets</h3>
+      <p class="meta"><time>15:02</time><span>Integration and delivery</span><span class="who">Owner decision</span></p>
+      <dl>
+        <dt>Before</dt><dd>Until this minute <code>main</code> held documents and the export script, and no app.</dd>
+        <dt>Change</dt><dd>I merged <a href="https://github.com/KramerEd/timeleft-test-task/pull/34">pull request #34</a> with a merge commit. All ten user stories reached <code>main</code> at once, 3 hours 37 minutes after the start.</dd>
+        <dt>Decision</dt><dd>The agent recommended one ticket for two of the findings. I asked for more: <q>create a ticket for every finding</q> (<a href="https://github.com/KramerEd/timeleft-test-task/blob/main/ai-history/ebcc5382-920c-430c-863b-f6ad4d01d48d.md?plain=1#L1639">build session, line 1639</a>).</dd>
+        <dt>Result</dt><dd><a href="https://github.com/KramerEd/timeleft-test-task/issues/35">issue #35</a>, <a href="https://github.com/KramerEd/timeleft-test-task/issues/36">issue #36</a>, <a href="https://github.com/KramerEd/timeleft-test-task/issues/37">issue #37</a> for agents, and <a href="https://github.com/KramerEd/timeleft-test-task/issues/38">issue #38</a> for me.</dd>
+      </dl>
+    </article>
+
+    <article id="m-remount" data-t="916" data-lane="verify">
+      <h3>#37 · Measure first, then remove the remount</h3>
+      <p class="meta"><time>15:16</time><span>Testing and verification</span><span class="who">Agent finding and agent proposal</span></p>
+      <dl>
+        <dt>Problem</dt><dd>Every keystroke in the search field destroyed the list and built it again.</dd>
+        <dt>Cause</dt><dd>Two agents had put the Status selection and then the query into the <code>key</code> of the list, so a changed result started at the top (<a href="https://github.com/KramerEd/timeleft-test-task/blob/main/ai-history/ebcc5382-920c-430c-863b-f6ad4d01d48d.md?plain=1#L587">build session, line 587</a>, <a href="https://github.com/KramerEd/timeleft-test-task/blob/main/ai-history/ebcc5382-920c-430c-863b-f6ad4d01d48d.md?plain=1#L759">build session, line 759</a>). A review subagent flagged it at once (<a href="https://github.com/KramerEd/timeleft-test-task/blob/main/ai-history/ebcc5382-920c-430c-863b-f6ad4d01d48d/subagents/agent-ac725f704bd92b90b.md?plain=1#L36">review of #7</a>); it stayed, and the coordinator noted <q>Nobody measured the cost</q> (<a href="https://github.com/KramerEd/timeleft-test-task/blob/main/ai-history/ebcc5382-920c-430c-863b-f6ad4d01d48d.md?plain=1#L870">build session, line 870</a>).</dd>
+        <dt>Who decided</dt><dd>The coordinator recommended a measurement before any fix (<a href="https://github.com/KramerEd/timeleft-test-task/blob/main/ai-history/ebcc5382-920c-430c-863b-f6ad4d01d48d.md?plain=1#L1633">build session, line 1633</a>), and the issue made it an acceptance criterion. The pull request says “the human decided: measure first”. The transcript does not show me saying that; I asked for the ticket.</dd>
+        <dt>Change</dt><dd>The list keeps one instance and scrolls to the top through a ref. FlashList's default that holds the visible card is switched off, because it would undo that scroll.</dd>
+        <dt>Verified</dt><dd>The profile before and after is in the section “Measured” below. Eleven Argent tests passed twice per platform. First Event at the top checked by hand on both platforms.</dd>
+        <dt>Limit</dt><dd><q>The typing was never visibly slow. The gain is the removed mounts</q> (<a href="https://github.com/KramerEd/timeleft-test-task/blob/main/ai-history/ebcc5382-920c-430c-863b-f6ad4d01d48d.md?plain=1#L1708">build session, line 1708</a>). The commit type <code>perf</code> is not in the allowed list of the project; the agent reported it and did not rewrite the pushed commit (<a href="https://github.com/KramerEd/timeleft-test-task/blob/main/ai-history/ebcc5382-920c-430c-863b-f6ad4d01d48d.md?plain=1#L1720">build session, line 1720</a>).</dd>
+        <dt>Evidence</dt><dd><a href="https://github.com/KramerEd/timeleft-test-task/pull/39">pull request #39</a> · <a href="https://github.com/KramerEd/timeleft-test-task/commit/d3249ed"><code>d3249ed</code></a> · <a href="https://github.com/KramerEd/timeleft-test-task/issues/37">issue #37</a> · <a href="https://github.com/KramerEd/timeleft-test-task/blob/main/ai-history/ebcc5382-920c-430c-863b-f6ad4d01d48d/subagents/agent-a3078dfe087931ca2.md?plain=1#L1">transcript of the subagent</a></dd>
+      </dl>
+    </article>
+
+    <article id="m-empty-refresh" data-t="924" data-lane="review">
+      <h3>#35 · Pull to refresh was lost in the empty state</h3>
+      <p class="meta"><time>15:24</time><span>Review and findings</span><span class="who">Agent finding, reported twice</span></p>
+      <dl>
+        <dt>Problem</dt><dd>With no Events on screen, the empty state replaced the list. The pull and the “could not refresh” message lived on the list, so both were gone.</dd>
+        <dt>Finding</dt><dd>The agent of #11 named the limit when it built refresh (<a href="https://github.com/KramerEd/timeleft-test-task/blob/main/ai-history/ebcc5382-920c-430c-863b-f6ad4d01d48d.md?plain=1#L347">build session, line 347</a>). The review of the integration found it again and named the fix: <q>keep one <code>FlashList</code> and move the empty view to <code>ListEmptyComponent</code></q> (<a href="https://github.com/KramerEd/timeleft-test-task/blob/main/ai-history/ebcc5382-920c-430c-863b-f6ad4d01d48d/subagents/agent-a47e4981f9888b23d.md?plain=1#L36">review of #33</a>).</dd>
+        <dt>Change</dt><dd><a href="https://github.com/KramerEd/timeleft-test-task/pull/41">pull request #41</a>, <a href="https://github.com/KramerEd/timeleft-test-task/commit/d198684"><code>d198684</code></a>: exactly that.</dd>
+        <dt>Verified</dt><dd><code>qa-events-empty-refresh</code>: two passes per platform. A failed refresh was forced by hand on both platforms, with <code>fetch</code> replaced from the debugger.</dd>
+        <dt>Limit</dt><dd>The agent reported its own weak test: <q><code>qa-events-empty-refresh</code> cannot fail on a failed refresh</q> (<a href="https://github.com/KramerEd/timeleft-test-task/blob/main/ai-history/ebcc5382-920c-430c-863b-f6ad4d01d48d.md?plain=1#L1818">build session, line 1818</a>). An end-to-end test cannot break the network.</dd>
+        <dt>Human</dt><dd>None, beyond asking for the ticket.</dd>
+      </dl>
+    </article>
+
+    <article id="m-empty-actions" data-t="935" data-lane="ai">
+      <h3>#36 · Every empty list gets a way out</h3>
+      <p class="meta"><time>15:35</time><span>AI implementation</span><span class="who">Agent proposal; owner merged</span></p>
+      <dl>
+        <dt>Problem</dt><dd>A search with no result, or the Status “Live” with 0 Events, showed “No Events.” and no action.</dd>
+        <dt>Agent</dt><dd>It proposed three actions, one per cause: “Clear search”, “Clear filters”, “Show all”. <q>The action names are my proposal; change them in the issue if you want other words</q> (<a href="https://github.com/KramerEd/timeleft-test-task/blob/main/ai-history/ebcc5382-920c-430c-863b-f6ad4d01d48d.md?plain=1#L1663">build session, line 1663</a>). I did not change them.</dd>
+        <dt>Deviations</dt><dd>The subagent reported two. The rule needed a fourth input that the issue did not name. And the empty state moved from the centre to the top: <q>On iOS the keyboard covered half of a centred “Clear search”</q> (<a href="https://github.com/KramerEd/timeleft-test-task/blob/main/ai-history/ebcc5382-920c-430c-863b-f6ad4d01d48d/subagents/agent-a1574a886995115cc.md?plain=1#L196">subagent of #36</a>). Only a run on a device shows that.</dd>
+        <dt>Change</dt><dd><a href="https://github.com/KramerEd/timeleft-test-task/pull/49">pull request #49</a>, <a href="https://github.com/KramerEd/timeleft-test-task/commit/9e6d3a3"><code>9e6d3a3</code></a>: one pure rule returns the text and the action of the empty state.</dd>
+        <dt>Verified</dt><dd>Eight new Jest tests, written first and seen to fail (68 in total). <code>qa-events-empty-actions</code>: two passes per platform.</dd>
+        <dt>Not verified</dt><dd>“Clear filters” on the empty state and two actions at once have no end-to-end test.</dd>
+      </dl>
+    </article>
+
+    <article id="m-conflict" data-t="951" data-lane="decision">
+      <h3>#38 · A Status that contradicts its date is a product question</h3>
+      <p class="meta"><time>15:51</time><span>Human decisions</span><span class="who">Agent finding; owner direction; not built</span></p>
+      <dl>
+        <dt>Problem</dt><dd><code>evt_493</code> reads “Sat 22 Apr 2028” and “Past” on one card. The Feed says <code>past</code>; the date is in the future. Seven records are like this.</dd>
+        <dt>Agent</dt><dd>The integration agent found it on the device (<a href="https://github.com/KramerEd/timeleft-test-task/blob/main/ai-history/ebcc5382-920c-430c-863b-f6ad4d01d48d.md?plain=1#L1575">build session, line 1575</a>). The ticket offered three rules: trust the Feed, trust the date, or keep “Past” and report the conflict.</dd>
+        <dt>Decision</dt><dd>I chose none of them: <q>such data should be marked as a question to product</q> (<a href="https://github.com/KramerEd/timeleft-test-task/blob/main/ai-history/ebcc5382-920c-430c-863b-f6ad4d01d48d.md?plain=1#L2115">build session, line 2115</a>). For this exercise such Events go to <q>separate screen where normal user can't access it so we can see products with conflicts</q> (<a href="https://github.com/KramerEd/timeleft-test-task/blob/main/ai-history/ebcc5382-920c-430c-863b-f6ad4d01d48d.md?plain=1#L2116">build session, line 2116</a>).</dd>
+        <dt>Why</dt><dd>The client cannot know which field is wrong. A guess in either direction hides the fault from the people who own the data.</dd>
+        <dt>State</dt><dd><strong>Not built.</strong> <a href="https://github.com/KramerEd/timeleft-test-task/issues/38">issue #38</a> stays open, and <a href="https://github.com/KramerEd/timeleft-test-task/issues/50">issue #50</a> holds the questions to settle first. Today the app follows the Feed and shows the contradiction.</dd>
+      </dl>
+    </article>
+
+    <article id="m-readme" data-t="962" data-lane="ship">
+      <h3>The README closes the delivery</h3>
+      <p class="meta"><time>16:02</time><span>Integration and delivery</span><span class="who">Owner request; written by the agent</span></p>
+      <dl>
+        <dt>Change</dt><dd><a href="https://github.com/KramerEd/timeleft-test-task/pull/51">pull request #51</a>, <a href="https://github.com/KramerEd/timeleft-test-task/commit/3d63879"><code>3d63879</code></a>: how to run, decisions and trade-offs, testing, questions about the brief, and what comes next.</dd>
+        <dt>Stated there</dt><dd>The real time, 4.5 hours against a plan of 2. The order of cuts for a hard stop at two hours: the intro, then share, then the link. That order comes from the agent's plan; the spec records it.</dd>
+        <dt>Verified</dt><dd>Jest: 68 tests in 8 suites. The Argent suite did not run on <code>main</code> after the last merge: <q>I ran no test on <code>main</code> after this last merge</q> (<a href="https://github.com/KramerEd/timeleft-test-task/blob/main/ai-history/ebcc5382-920c-430c-863b-f6ad4d01d48d.md?plain=1#L2100">build session, line 2100</a>). Before that merge, the same code passed seven Argent tests on iOS on its branch.</dd>
+        <dt>Evidence</dt><dd><a href="https://github.com/KramerEd/timeleft-test-task/blob/main/README.md">README.md</a> · <a href="https://github.com/KramerEd/timeleft-test-task/issues/13">issue #13</a></dd>
+      </dl>
+    </article>
+  </div>
+</section>
+
+<section aria-labelledby="h-perf">
+  <h2 id="h-perf">Measured: a keystroke no longer rebuilds the list</h2>
+  <p class="prose">This is the one change with numbers before and after. The list of 1,199 Events was remounted on every keystroke, because the search query was part of its React <code>key</code>. The key had been added so that a new result starts at the top. The fix keeps one list and scrolls it to the top (<a href="https://github.com/KramerEd/timeleft-test-task/pull/39">pull request #39</a>).</p>
+  <div class="wrap">
+  <table class="perf">
+    <caption class="small muted">Typing <code>paris</code> one key at a time under Status “All”. React profiler of Argent. Grey is before, yellow is after.</caption>
+    <thead><tr><th scope="col">Metric</th><th scope="col">Platform</th><th scope="col">Before and after</th><th scope="col">Change</th></tr></thead>
+    <tbody>
+      <tr><th scope="row" rowspan="2">React commits</th><td>iOS</td><td class="bars"><div class="b" style="--w:100%"><span>40 before</span></div><div class="b after" style="--w:25%"><span>10 after</span></div></td><td>−75%</td></tr>
+      <tr><td>Android</td><td class="bars"><div class="b" style="--w:100%"><span>40 before</span></div><div class="b after" style="--w:25%"><span>10 after</span></div></td><td>−75%</td></tr>
+      <tr><th scope="row" rowspan="2">Component mounts</th><td>iOS</td><td class="bars"><div class="b" style="--w:99.6%"><span>1,225 before</span></div><div class="b after" style="--w:.4%"><span>5 after</span></div></td><td>−99.6%</td></tr>
+      <tr><td>Android</td><td class="bars"><div class="b" style="--w:100%"><span>1,230 before</span></div><div class="b after" style="--w:.4%"><span>5 after</span></div></td><td>−99.6%</td></tr>
+      <tr><th scope="row" rowspan="2">React render time</th><td>iOS</td><td class="bars"><div class="b" style="--w:72.6%"><span>233 ms before</span></div><div class="b after" style="--w:46.4%"><span>149 ms after</span></div></td><td>−36%</td></tr>
+      <tr><td>Android</td><td class="bars"><div class="b" style="--w:100%"><span>321 ms before</span></div><div class="b after" style="--w:60.4%"><span>194 ms after</span></div></td><td>−40%</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="cols" style="margin-top:20px">
+    <div><h3>What the profile showed</h3><ul>
+      <li>Before: 8 commits and about 245 mounts per key. The whole visible list was built again five times.</li>
+      <li>After: 2 commits per key, and the cards re-render in place. The 5 mounts left are the “Clear” button, on the first key.</li>
+      <li>Removing the key was not enough. FlashList holds the visible card in place when data changes, which would undo the scroll to the top. A review subagent confirmed this in the FlashList source (<a href="https://github.com/KramerEd/timeleft-test-task/blob/main/ai-history/ebcc5382-920c-430c-863b-f6ad4d01d48d/subagents/agent-af8701524091756b1.md?plain=1#L49">review of #37</a>).</li>
+    </ul></div>
+    <div><h3>Why it matters</h3><ul>
+      <li>A remount throws away the cell recycling that a virtualised list exists for. The brief says a City can have more than 1,000 Events.</li>
+      <li>A refresh in flight restarted its indicator on each key. Now the list instance lives through a keystroke.</li>
+    </ul></div>
+    <div><h3>Limits of the measurement</h3><ul>
+      <li>One run per cell, on a development build. Compare the ratios; the milliseconds are not release numbers.</li>
+      <li>The typing was never slow enough to see. The gain is the removed work.</li>
+      <li>The agent did not try the scroll without the FlashList setting on a device.</li>
+    </ul></div>
+  </div>
+
+  <h3 class="sub">Other changes with evidence</h3>
+  <div class="wrap">
+  <table class="wide">
+    <thead><tr><th scope="col">Change</th><th scope="col">Before</th><th scope="col">After</th><th scope="col">Evidence</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Stale <code>upcoming</code> records</th><td>28 Events dated in the past were the first cards of the start list.</td><td>An <code>upcoming</code> Event whose time has passed counts as <code>past</code>.</td><td><a href="https://github.com/KramerEd/timeleft-test-task/blob/main/ai-history/a106438d-80dd-4c83-b8ea-2963328818c2.md?plain=1#L383">planning session, line 383</a>, <a href="https://github.com/KramerEd/timeleft-test-task/blob/main/domain/events.test.ts">Jest</a></td></tr>
+      <tr><th scope="row">Fill bar on past Events (#28)</th><td>A bar with no number above “Past”.</td><td>No bar; the tests fail when the rule is switched off.</td><td><a href="https://github.com/KramerEd/timeleft-test-task/pull/31">pull request #31</a></td></tr>
+      <tr><th scope="row">Empty list (#36)</th><td>“No Events.” with no action.</td><td>The cause in words and one action per cause.</td><td><a href="https://github.com/KramerEd/timeleft-test-task/pull/49">pull request #49</a></td></tr>
+      <tr><th scope="row">Search tolerance</th><td>Not applicable: new.</td><td><code>zurick</code> finds 36 Zürich Events. The one-wrong-letter rule matched a reference edit distance on 16,129 word pairs.</td><td><a href="https://github.com/KramerEd/timeleft-test-task/pull/26">pull request #26</a></td></tr>
+      <tr><th scope="row">Tests that can fail</th><td>Not applicable: new.</td><td>The first test was run with a wrong id and failed on both platforms, <q>so the check is a real verdict</q>.</td><td><a href="https://github.com/KramerEd/timeleft-test-task/pull/19">pull request #19</a></td></tr>
+      <tr><th scope="row">Time zone of the test machine</th><td>Date tests pass or fail by the zone of the machine.</td><td><code>npm test</code> runs under <code>TZ=Australia/Melbourne</code>, far from UTC.</td><td><a href="https://github.com/KramerEd/timeleft-test-task/pull/22">pull request #22</a></td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section aria-labelledby="h-split">
+  <h2 id="h-split">How the work was split</h2>
+  <div class="cols">
+    <div><h3>What I decided</h3><ul>
+      <li>Thin screens and reusable components.</li>
+      <li>Native builds, no Expo Go. End-to-end tests on Android as well as iOS.</li>
+      <li>One ticket per story, one pull request per ticket, stacked pull requests, a master summary.</li>
+      <li>One agent per issue.</li>
+      <li>No fill bar on past and cancelled Events (#28).</li>
+      <li>The integration pull request is the single merge into <code>main</code>.</li>
+      <li>One ticket for every review finding.</li>
+      <li>A Status that contradicts its date is a question to product (#38).</li>
+    </ul></div>
+    <div><h3>What I delegated</h3><ul>
+      <li>Reading the brief and checking the Feed.</li>
+      <li>The spec, the glossary and the tickets, after a session of 20 questions and answers.</li>
+      <li>All application code and all tests.</li>
+      <li>Code review of most pull requests, by separate review subagents.</li>
+      <li>The test runs on the simulator and the emulator.</li>
+      <li>Merging the branches and resolving the conflicts.</li>
+      <li>The pull request texts and this page.</li>
+    </ul></div>
+    <div><h3>What agents found without me</h3><ul>
+      <li>The broken records in the Feed, and the 28 stale <code>upcoming</code> Events.</li>
+      <li>The device lock that did not lock.</li>
+      <li>Back after a cold start from a link.</li>
+      <li>The test that merged clean but wrong, and five stale tests.</li>
+      <li>The list remount, the lost refresh and the dead-end empty state.</li>
+      <li><code>evt_493</code>: “Past” with a date in 2028.</li>
+    </ul></div>
+  </div>
+
+  <h3 class="sub">The dependency tree</h3>
+  <p class="prose">Each pull request sat on the pull request of its blocker. An agent started when the branch of its blocker was pushed. The integration branch merged the five tips with merge commits.</p>
+<pre aria-label="Tree of the stacked pull requests">
+main
+└── #19 scaffold ── #20 browse
+        ├── #22 time ── #25 open Event ── #30 link ── #32 intro
+        │                 ├── #31 hide bar (#28)
+        │                 └── #27 share
+        ├── #23 availability ─┐ (merged into #25 and #29)
+        ├── #24 Summary ── #29 filters, sort
+        │            └── #26 search
+        └── #21 refresh
+
+#34 integration = #32 + #31 + #27 + #29 + #26 + #21   ──▶ main, 15:02
+#39, #41, #49 fixes                                     ──▶ main, 15:40–15:45
+</pre>
+  <p class="prose small muted">I do not count agents or commits as a measure of the work. Parallel agents shortened the build to 1 hour 46 minutes; they also produced the conflicts and stale tests that the integration had to repair.</p>
+</section>
+
+<section aria-labelledby="h-verify">
+  <h2 id="h-verify">What is verified, and what is not</h2>
+  <div class="cols">
+    <div><h3>Verified</h3><ul>
+      <li><strong>Jest, 68 tests in 8 suites.</strong> Domain rules only, no render. Last recorded run: <a href="https://github.com/KramerEd/timeleft-test-task/pull/51">pull request #51</a>.</li>
+      <li><strong>Argent end-to-end, 13 tests.</strong> One per user story, plus the launch and the empty states. They drive the native build against the live Feed and gate on Event ids from it.</li>
+      <li><strong>The rule:</strong> two passes on iOS and two on Android, with no warning, before a test is committed. <q>Never weaken a check to get a pass</q> (<a href="https://github.com/KramerEd/timeleft-test-task/blob/main/.argent/README.md">.argent/README.md</a>).</li>
+      <li><strong>The combined app:</strong> all eleven tests of that moment passed twice per platform on the integration branch, before the merge into <code>main</code> (<a href="https://github.com/KramerEd/timeleft-test-task/pull/34">pull request #34</a>).</li>
+      <li><strong>Reduce Motion:</strong> with the setting on, the intro does not play, on both platforms. Checked by hand (<a href="https://github.com/KramerEd/timeleft-test-task/pull/32">pull request #32</a>).</li>
+    </ul></div>
+    <div><h3>Not verified</h3><ul>
+      <li>No release build was ever tested. All runs are development builds.</li>
+      <li>No screen reader pass with VoiceOver or TalkBack.</li>
+      <li>The Argent suite did not run on <code>main</code> after the last merge.</li>
+      <li>The refresh test does not prove that a request went out (<a href="https://github.com/KramerEd/timeleft-test-task/blob/main/ai-history/ebcc5382-920c-430c-863b-f6ad4d01d48d.md?plain=1#L345">build session, line 345</a>). No test covers a failed refresh; it was forced by hand.</li>
+      <li>Four agents skipped the separate code review and read their own diff: the issues #1, #4, #6 and #28 (<a href="https://github.com/KramerEd/timeleft-test-task/blob/main/ai-history/ebcc5382-920c-430c-863b-f6ad4d01d48d.md?plain=1#L176">build session, lines 176</a>, <a href="https://github.com/KramerEd/timeleft-test-task/blob/main/ai-history/ebcc5382-920c-430c-863b-f6ad4d01d48d.md?plain=1#L544">544</a>, <a href="https://github.com/KramerEd/timeleft-test-task/blob/main/ai-history/ebcc5382-920c-430c-863b-f6ad4d01d48d.md?plain=1#L1110">1110</a>, <a href="https://github.com/KramerEd/timeleft-test-task/blob/main/ai-history/ebcc5382-920c-430c-863b-f6ad4d01d48d.md?plain=1#L1281">1281</a>). The coordinator reported each case.</li>
+      <li>No saved test proves that the intro plays.</li>
+      <li>I did not run the device tests myself. The numbers are what the agents reported in the pull requests.</li>
+    </ul></div>
+    <div><h3>Screenshots with forced or edited data</h3><ul>
+      <li><code>issue-33-ios-event</code>, <code>issue-33-android-event</code>: the Booked value was edited from the debugger (9; the Feed says 6).</li>
+      <li><code>issue-33-ios-list</code>, <code>issue-11-ios-refresh-failed</code>, <code>issue-35-*-refresh-failed</code>: the refresh failure was forced with a replaced <code>fetch</code>.</li>
+      <li>This page marks these when the time travel shows them. The pull requests name no other screenshot with changed data.</li>
+    </ul></div>
+  </div>
+</section>
+
+<section aria-labelledby="h-time">
+  <h2 id="h-time">Time, stated plainly</h2>
+  <p class="prose">The brief says: <q>Plan for about 2 hours. Prioritise.</q> The recorded work runs from 11:25 to 16:03, which is 4 hours 38 minutes of wall-clock time. I did not stop at two hours.</p>
+  <div class="cols">
+    <div class="wrap">
+      <table id="marks">
+        <thead><tr><th scope="col">Moment</th><th scope="col">After the start</th><th scope="col">State</th></tr></thead>
+        <tbody>
+          <tr><td>13:02</td><td>1 h 37 min</td><td>First commit of app code</td></tr>
+          <tr><td><strong>13:25</strong></td><td><strong>2 h 00 min</strong></td><td><strong>1 of 10 stories written and verified, on a branch. 0 on main. No README.</strong></td></tr>
+          <tr><td>14:27</td><td>3 h 02 min</td><td>All ten stories written</td></tr>
+          <tr><td>15:02</td><td>3 h 37 min</td><td>All ten on main</td></tr>
+          <tr><td>15:45</td><td>4 h 20 min</td><td>Three review findings fixed on main</td></tr>
+          <tr><td>16:02</td><td>4 h 37 min</td><td>README on main; delivery complete</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="wrap">
+      <table id="phases">
+        <thead><tr><th scope="col">Phase</th><th scope="col">From–to</th><th scope="col">Minutes</th></tr></thead>
+        <tbody>
+          <tr data-a="685" data-b="733"><th scope="row">Plan</th><td>11:25–12:13</td><td>48</td></tr>
+          <tr data-a="733" data-b="772"><th scope="row">Spec and process</th><td>12:13–12:52</td><td>39</td></tr>
+          <tr data-a="772" data-b="878"><th scope="row">Build</th><td>12:52–14:38</td><td>106</td></tr>
+          <tr data-a="878" data-b="902"><th scope="row">Integrate</th><td>14:38–15:02</td><td>24</td></tr>
+          <tr data-a="902" data-b="945"><th scope="row">Fixes</th><td>15:02–15:45</td><td>43</td></tr>
+          <tr data-a="908" data-b="952" data-parallel><th scope="row">Redesign spec, in parallel</th><td>15:08–15:52</td><td>44</td></tr>
+          <tr data-a="947" data-b="963"><th scope="row">README</th><td>15:47–16:03</td><td>16</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <ul class="plain prose" style="margin-top:16px">
+    <li>The first 97 minutes produced the plan, the spec, the tickets and the agent rules, and no app code. That was my order of work.</li>
+    <li>The README names the cut order for a hard stop at two hours: the intro, then share, then the link. I did not make that cut.</li>
+    <li>This is wall-clock time. Agents worked in parallel, so my own hands-on time is not measurable from the record. Work before 11:25 is not recorded.</li>
+  </ul>
+</section>
+
+<section aria-labelledby="h-open">
+  <h2 id="h-open">Open and planned, not built</h2>
+  <ul class="plain prose">
+    <li><strong>Contradictory Status and date:</strong> <a href="https://github.com/KramerEd/timeleft-test-task/issues/38">issue #38</a> and <a href="https://github.com/KramerEd/timeleft-test-task/issues/50">issue #50</a> are open. The app still shows the contradiction.</li>
+    <li><strong>A redesign, “The Invitation”:</strong> the spec is in the open <a href="https://github.com/KramerEd/timeleft-test-task/pull/40">pull request #40</a>, with tickets #42 to #48. None of it is in the code. The app on this page is the first design.</li>
+    <li><strong>Work after 16:05:</strong> this page ends when the README reached <code>main</code>. Work continued the same day in other sessions: a demo recording and fixes from a correctness review are in open pull requests. They are in the list of commits below, and not in the story above.</li>
+    <li><strong>From the README:</strong> a Feed fixture and a mock server, the end-to-end tests in CI, component tests for the filter sheet, a screen reader pass, universal links, an offline cache.</li>
+  </ul>
+</section>
+
+<section aria-labelledby="h-raw">
+  <h2 id="h-raw">The raw record</h2>
+  <p class="prose">This page is a guide to the evidence. The evidence itself is in the repository. The complete conversation history is in <a href="https://github.com/KramerEd/timeleft-test-task/tree/main/ai-history">ai-history/</a>: every session as raw <code>.jsonl</code> and as readable <code>.md</code>, with the transcripts of the subagents. <a href="https://github.com/KramerEd/timeleft-test-task/blob/main/ai-history/README.md">Its README</a> lists what the export removed and why.</p>
+
+  <details>
+    <summary>All commits and pull requests of the day</summary>
+    <p class="small muted">From <code>git log</code> and <code>gh pr list</code>. “On main” is the time of the merge that brought the commit to <code>main</code>. Entries after 16:05 are outside the period of this page.</p>
+    <div class="wrap"><table id="log" class="wide"><thead><tr><th scope="col">Written</th><th scope="col">Commit</th><th scope="col">Subject</th><th scope="col">On main</th></tr></thead><tbody></tbody></table></div>
+    <div class="wrap"><table id="prs" class="wide"><thead><tr><th scope="col">Opened</th><th scope="col">Pull request</th><th scope="col">Title</th><th scope="col">Result</th></tr></thead><tbody></tbody></table></div>
+  </details>
+
+  <details>
+    <summary>Screenshots used by the time travel</summary>
+    <ol id="shots" class="plain small">
+      <li data-t="782"><a href=".scratch/event-discovery/evidence/issue-1-ios.png">The scaffold: an empty Events tab (#1).</a></li>
+      <li data-t="794"><a href=".scratch/event-discovery/evidence/issue-2-ios.png">Browse: cards with Event type and location (#2).</a></li>
+      <li data-t="808"><a href=".scratch/event-discovery/evidence/issue-11-ios-refreshing.png">Pull to refresh (#11).</a></li>
+      <li data-t="811"><a href=".scratch/event-discovery/evidence/issue-3-ios.png">Event time on each card (#3).</a></li>
+      <li data-t="819"><a href=".scratch/event-discovery/evidence/issue-4-ios.png">Availability: fill bar and label, also on past Events (#4).</a></li>
+      <li data-t="835"><a href=".scratch/event-discovery/evidence/issue-5-ios.png">The Summary row of Status chips (#5).</a></li>
+      <li data-t="837"><a href=".scratch/event-discovery/evidence/issue-8-ios.png">The Event screen (#8).</a></li>
+      <li data-t="845"><a href=".scratch/event-discovery/evidence/issue-7-ios.png">Search: “zurick” finds Zürich (#7).</a></li>
+      <li data-t="853"><a href=".scratch/event-discovery/evidence/issue-9-ios.png">The system share sheet (#9). The simulator language is Russian.</a></li>
+      <li data-t="860"><a href=".scratch/event-discovery/evidence/issue-6-ios.png">The filter sheet (#6).</a></li>
+      <li data-t="867"><a href=".scratch/event-discovery/evidence/issue-10-android.png">An Event opened from a link, on Android (#10).</a></li>
+      <li data-t="870"><a href=".scratch/event-discovery/evidence/issue-28-ios.png">Past Events with no fill bar (#28).</a></li>
+      <li data-t="878"><a href=".scratch/event-discovery/evidence/issue-12-ios.png">The intro, mid-animation (#12).</a></li>
+      <li data-t="896" data-flag="Forced state"><a href=".scratch/event-discovery/evidence/issue-33-ios-list.png">The combined app with search, Status and a filter. The refresh failure was forced with a replaced fetch (#33).</a></li>
+      <li data-t="916"><a href=".scratch/event-discovery/evidence/issue-37-ios.png">The list at the top after typing “paris” (#37).</a></li>
+      <li data-t="924" data-flag="Forced state"><a href=".scratch/event-discovery/evidence/issue-35-ios-refresh-failed.png">The empty state with a refresh message. The failure was forced with a replaced fetch (#35).</a></li>
+      <li data-t="935"><a href=".scratch/event-discovery/evidence/issue-36-ios-clear-search.png">An empty search result with “Clear search” (#36).</a></li>
+      <li data-t="962" data-final><a href="docs/timeline/final-ios-list.png">The finished app on main, iOS. Frame from a screen recording at 16:29, after the period shown here. Development build, live Feed.</a></li>
+    </ol>
+  </details>
+</section>
+
+<footer>
+  <p><strong>Method.</strong> Times are local (UTC+2) on 14 December 2026. Commit times come from <code>git log</code>, merge times from GitHub, and the moments of decisions from the timestamps of the session transcripts. Quotes are verbatim from the transcripts, with my typing errors; one is translated from Russian. A link to a transcript opens the exact line on GitHub. Where a pull request and a transcript disagree, the page says so.</p>
+  <p>The source of this page is one file, <code>timeline.html</code>, with no dependency. An AI agent wrote it from the evidence above, at my request, and I am responsible for what it claims.</p>
+</footer>
+</main>
+
+<script type="application/json" id="git-data">
+{"commits":[{"h":"a321915","t":693,"m":693,"s":"Initial commit"},{"h":"1838c1d","t":733,"m":733,"s":"chore: scaffold Expo tabs template"},{"h":"df916d9","t":733,"m":733,"s":"fix: make template pass type check"},{"h":"11e94f2","t":733,"m":733,"s":"docs: add commit rules for agents"},{"h":"0957527","t":734,"m":741,"s":"docs(glossary): define Event Discovery terms"},{"h":"59f9548","t":734,"m":741,"s":"docs(e2e): add Argent test rules and workflow"},{"h":"ab45dd7","t":734,"m":741,"s":"docs(spec): add Event Discovery spec and 13 tickets"},{"h":"4add75f","t":738,"m":741,"s":"docs(agents): make GitHub issues the ticket source"},{"h":"90ea852","t":740,"m":741,"s":"docs(agents): require one pull request per issue"},{"h":"02a18ee","t":756,"m":760,"s":"feat(history): export the AI history with each pull request"},{"h":"544ab98","t":759,"m":760,"s":"docs(agents): state the AI history rule as steps"},{"h":"e866cc6","t":762,"m":764,"s":"docs(agents): stack the pull requests of subagent work"},{"h":"badab03","t":765,"m":766,"s":"docs(agents): summarize the stack in the master pull request"},{"h":"3f6b37c","t":782,"m":902,"s":"feat(app): scaffold the native Events app"},{"h":"7eecaf1","t":794,"m":902,"s":"feat(events): list the Feed as Event cards, soonest first"},{"h":"afe9ad4","t":808,"m":902,"s":"feat(events): refresh the list with a pull"},{"h":"2ecd380","t":811,"m":902,"s":"feat(events): show the Event time on each Event card"},{"h":"c60b646","t":819,"m":902,"s":"feat(events): show Availability on the Event card"},{"h":"3ff6d8d","t":835,"m":902,"s":"feat(events): add the Summary row that filters by Status"},{"h":"53618a4","t":837,"m":902,"s":"feat(event): open the Event screen from an Event card"},{"h":"ec8925e","t":845,"m":902,"s":"feat(events): search Events by Event type, Zone or City"},{"h":"d13feef","t":853,"m":902,"s":"feat(event): share an Event from the Event screen"},{"h":"53db903","t":860,"m":902,"s":"feat(events): filter by Event type and City, and sort"},{"h":"17ba634","t":861,"m":902,"s":"docs(spec): drop the fill bar on past and cancelled Events"},{"h":"cd15cb8","t":866,"m":902,"s":"fix(event): give the seats label its own line"},{"h":"38c9b31","t":867,"m":902,"s":"feat(event): open a shared Event from a link"},{"h":"6103fa5","t":870,"m":902,"s":"fix(events): hide the fill bar on past and cancelled Events"},{"h":"1c06c1d","t":878,"m":902,"s":"feat(intro): open a circle onto the Events screen"},{"h":"caa7240","t":896,"m":902,"s":"test(e2e): tap the chip \"All\" in the five stale tests"},{"h":"c7885f8","t":899,"m":902,"s":"docs(agents): merge a tree stack through one pull request"},{"h":"d3249ed","t":916,"m":940,"s":"perf(events): scroll to the top, do not remount the list"},{"h":"0e4c960","t":922,"m":null,"s":"docs(spec): redesign the app as The Invitation"},{"h":"d198684","t":924,"m":941,"s":"feat(events): refresh from the empty state"},{"h":"d9c2861","t":926,"m":null,"s":"docs(spec): add the tickets of The Invitation"},{"h":"37de9e6","t":931,"m":null,"s":"docs(spec): float the Filters button at the bottom right"},{"h":"7910cdd","t":935,"m":null,"s":"docs(spec): keep a native tab bar with one Home tab"},{"h":"9e6d3a3","t":935,"m":945,"s":"feat(events): give every empty list a way out"},{"h":"89631c5","t":942,"m":null,"s":"docs(spec): reuse the ACE launch intro"},{"h":"d63c5f4","t":947,"m":null,"s":"docs(spec): add the handoff for the build session"},{"h":"16afc76","t":952,"m":null,"s":"docs(product): record the decided app name and icon"},{"h":"5c68e42","t":952,"m":null,"s":"docs(design): record the direction contract of The Invitation"},{"h":"3d63879","t":961,"m":962,"s":"docs(readme): add the README for the reviewer"},{"h":"11115bf","t":994,"m":null,"s":"docs(readme): add a demo recording for iOS and Android"},{"h":"b89c749","t":1007,"m":null,"s":"docs(spec): record the correctness review decisions"},{"h":"8c59f66","t":1008,"m":null,"s":"fix(status): compare the Event time with the device clock"},{"h":"344424b","t":1009,"m":null,"s":"fix(sort): rank \"Most seats left\" by bookable seats"},{"h":"b2de574","t":1011,"m":null,"s":"fix(search): match word starts, apostrophes and one swap"}],"prs":[{"n":14,"s":"docs: add Event Discovery plan and agent workflow","state":"MERGED","base":"main","t":740,"m":741},{"n":16,"s":"feat(history): export the AI history with each pull request","state":"MERGED","base":"main","t":756,"m":760},{"n":17,"s":"docs(agents): stack the pull requests of subagent work","state":"MERGED","base":"main","t":762,"m":764},{"n":18,"s":"docs(agents): summarize the stack in the master pull request","state":"MERGED","base":"main","t":766,"m":766},{"n":19,"s":"feat(app): scaffold the native Events app","state":"MERGED","base":"main","t":782,"m":902},{"n":20,"s":"feat(events): list the Feed as Event cards, soonest first","state":"CLOSED","base":"KramerEd/issue-1-scaffold","t":794,"m":null},{"n":21,"s":"feat(events): refresh the list with a pull","state":"CLOSED","base":"KramerEd/issue-2-browse","t":809,"m":null},{"n":22,"s":"feat(events): show the Event time on each Event card","state":"CLOSED","base":"KramerEd/issue-2-browse","t":811,"m":null},{"n":23,"s":"feat(events): show Availability on the Event card","state":"CLOSED","base":"KramerEd/issue-2-browse","t":820,"m":null},{"n":24,"s":"feat(events): add the Summary row that filters by Status","state":"CLOSED","base":"KramerEd/issue-2-browse","t":836,"m":null},{"n":25,"s":"feat(event): open the Event screen from an Event card","state":"CLOSED","base":"KramerEd/issue-4-availability","t":838,"m":null},{"n":26,"s":"feat(events): search Events by Event type, Zone or City","state":"CLOSED","base":"KramerEd/issue-5-summary","t":845,"m":null},{"n":27,"s":"feat(event): share an Event from the Event screen","state":"CLOSED","base":"KramerEd/issue-8-open-event","t":853,"m":null},{"n":29,"s":"feat(events): filter by Event type and City, and sort","state":"CLOSED","base":"KramerEd/issue-5-summary","t":861,"m":null},{"n":30,"s":"feat(event): open a shared Event from a link","state":"CLOSED","base":"KramerEd/issue-8-open-event","t":868,"m":null},{"n":31,"s":"fix(events): hide the fill bar on past and cancelled Events","state":"CLOSED","base":"KramerEd/issue-8-open-event","t":870,"m":null},{"n":32,"s":"feat(intro): open a circle onto the Events screen","state":"CLOSED","base":"KramerEd/issue-10-deep-link","t":878,"m":null},{"n":34,"s":"chore(stack): integrate the stack and repair Argent tests","state":"MERGED","base":"main","t":897,"m":902},{"n":39,"s":"perf(events): scroll to the top, do not remount the list","state":"MERGED","base":"main","t":916,"m":940},{"n":40,"s":"docs(spec): redesign the app as The Invitation","state":"OPEN","base":"main","t":922,"m":null},{"n":41,"s":"feat(events): refresh from the empty state","state":"MERGED","base":"main","t":924,"m":941},{"n":49,"s":"feat(events): give every empty list a way out","state":"MERGED","base":"main","t":936,"m":945},{"n":51,"s":"docs(readme): add the README for the reviewer","state":"MERGED","base":"main","t":962,"m":962},{"n":53,"s":"docs(readme): add a demo recording for iOS and Android","state":"OPEN","base":"main","t":995,"m":null},{"n":62,"s":"docs(spec): record the correctness review decisions","state":"OPEN","base":"main","t":1007,"m":null},{"n":63,"s":"fix(status): compare the Event time with the device clock","state":"OPEN","base":"KramerEd/issue-54-decisions","t":1008,"m":null},{"n":64,"s":"fix(sort): rank \"Most seats left\" by bookable seats","state":"OPEN","base":"KramerEd/issue-55-wall-clock","t":1009,"m":null},{"n":65,"s":"fix(search): match word starts, apostrophes and one swap","state":"OPEN","base":"KramerEd/issue-56-seats-sort","t":1011,"m":null}]}
+</script>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+  const fmt = (t) => String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0');
+  const span = (m) => `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')} min`;
+  const REPO = 'https://github.com/KramerEd/timeleft-test-task';
+  const T0 = 685, T1 = 965, BUDGET = T0 + 120, MAIN = 902;
+  const pos = (t) => (t - T0) / (T1 - T0) * 100 + '%';
+  const data = JSON.parse($('git-data').textContent);
+  document.documentElement.classList.add('js');
+
+  // --- read the narrative from the page
+  const lanes = [...document.querySelectorAll('#lanes label')].map((l) => ({ id: l.dataset.lane, name: l.textContent.trim(), box: l.querySelector('input') }));
+  const articles = [...document.querySelectorAll('#milestones article')].map((node) => ({ node, t: +node.dataset.t, lane: node.dataset.lane, title: node.querySelector('h3').textContent }));
+  const phases = [...document.querySelectorAll('#phases tbody tr')].filter((r) => !('parallel' in r.dataset)).map((r) => ({ a: +r.dataset.a, b: +r.dataset.b, name: r.cells[0].textContent }));
+  const shots = [...document.querySelectorAll('#shots li')].map((li) => ({ t: +li.dataset.t, src: li.querySelector('a').getAttribute('href'), text: li.textContent, flag: li.dataset.flag, final: 'final' in li.dataset }));
+  const cells = [...document.querySelectorAll('#stories td[data-at]')];
+  const merges = data.prs.filter((p) => p.m != null && p.m <= T1 && p.base === 'main');
+
+  // --- draw the timeline: rows of label + track, and one plot layer under them for the cursor and the drag
+  const tl = $('tl');
+  const row = (label, cls = '') => { const track = el('div', { className: 'track' }); tl.append(el('div', { className: 'row ' + cls }, label, track)); return track; };
+  const phaseTrack = row(el('span', {}, 'Phase'), 'minor');
+  for (const p of phases) phaseTrack.append(el('div', { className: 'phase', title: `${p.name}, ${fmt(p.a)}–${fmt(p.b)}`, style: `left:${pos(p.a)};width:calc(${pos(p.b)} - ${pos(p.a)} - 2px)` }, p.name));
+  for (const lane of lanes) {
+    const label = el('span', {}, el('i', { className: 'dot' }), el('b', {}, lane.name));
+    lane.track = row(label);
+    lane.track.parentElement.dataset.lane = lane.id;
+  }
+  for (const a of articles) {
+    a.marker = el('button', { type: 'button', className: 'marker', title: `${fmt(a.t)} · ${a.title}`, style: `left:${pos(a.t)}` });
+    a.marker.setAttribute('aria-label', `${fmt(a.t)}, ${a.title}`);
+    a.marker.onclick = () => set(a.t);
+    lanes.find((l) => l.id === a.lane).track.append(a.marker);
+  }
+  const commitTrack = row(el('span', {}, 'Commits'), 'minor');
+  const commitMarks = data.commits.filter((c) => c.t <= T1).map((c) => [c.t, commitTrack.appendChild(el('i', { className: 'commit', title: `${fmt(c.t)} · ${c.s}`, style: `left:${pos(c.t)}` }))]);
+  const mergeTrack = row(el('span', {}, 'Merges to main'), 'minor');
+  const mergeMarks = merges.map((p) => [p.m, mergeTrack.appendChild(el('i', { className: 'merge', title: `${fmt(p.m)} · #${p.n} ${p.s}`, style: `left:${pos(p.m)}` }))]);
+  const axis = row(el('span', {}), 'axis');
+  const slider = el('input', { type: 'range', min: T0, max: T1, step: 1 });
+  slider.setAttribute('aria-label', 'Moment of the day');
+  slider.oninput = () => set(+slider.value);
+  tl.append(el('div', { className: 'row slide' }, el('span', {}), slider));
+
+  const plot = el('div', { className: 'plot' });
+  for (let t = 690; t <= T1; t += 30) {
+    plot.append(el('i', { className: 'grid', style: `left:${pos(t)}` }));
+    axis.append(el('span', { className: t % 60 ? 'tick half' : 'tick', style: `left:${pos(t)}` }, fmt(t)));
+  }
+  plot.append(el('div', { className: 'budget', style: `left:${pos(BUDGET)}` }, el('span', {}, 'Two-hour budget')));
+  const cursorLabel = el('span');
+  const cursor = el('div', { className: 'cursor' }, cursorLabel);
+  plot.append(cursor);
+  tl.prepend(plot);
+
+  // --- state
+  let T = T1;
+  const visible = () => articles.filter((a) => lanes.find((l) => l.id === a.lane).box.checked);
+
+  function render() {
+    slider.value = T;
+    slider.setAttribute('aria-valuetext', fmt(T));
+    cursor.style.left = pos(T);
+    cursorLabel.textContent = fmt(T);
+    cursorLabel.style.cssText = T < T0 + 25 ? 'right:auto;left:6px' : '';
+    const phase = phases.filter((p) => p.a <= T && T <= p.b).map((p) => p.name).pop();
+    $('now').replaceChildren(fmt(T), el('small', {}, T >= 962 ? 'final state' : `${span(T - T0)} after the start${phase ? ' · ' + phase : ''}`));
+
+    // stories: three facts per story
+    const count = [0, 0, 0];
+    cells.forEach((td) => { const on = +td.dataset.at <= T; td.classList.toggle('todo', !on); if (on) count[td.cellIndex - 1]++; });
+    $('tally').replaceChildren(el('strong', {}, count[0]), ' written, ', el('strong', {}, count[1]), ' verified on devices, ', el('strong', {}, count[2]), ' on main.');
+
+    // preview: the latest screenshot at this moment
+    const shot = shots.filter((s) => s.t <= T).pop();
+    const img = $('shot'), note = $('shot-note');
+    img.style.visibility = shot ? '' : 'hidden';
+    if (shot) {
+      if (img.getAttribute('src') !== shot.src) img.src = shot.src;
+      img.alt = shot.text;
+      note.replaceChildren(...(shot.flag ? [el('span', { className: 'flag' }, shot.flag)] : []), shot.text,
+        ...(shot.final ? [] : [' ', T < MAIN ? 'On a feature branch; not on main until 15:02.' : `Captured at ${fmt(shot.t)}.`]));
+    } else note.textContent = 'No app code yet. The first app commit is at 13:02, 97 minutes after the start.';
+
+    // milestones: the selected one is the latest visible milestone at this moment
+    const shown = visible();
+    const current = shown.filter((a) => a.t <= T).pop();
+    for (const a of articles) {
+      const hidden = !shown.includes(a);
+      a.node.classList.toggle('filtered', hidden);
+      a.node.classList.toggle('on', a === current);
+      a.marker.classList.toggle('future', a.t > T);
+      a.marker.classList.toggle('on', a === current);
+      a.marker.setAttribute('aria-current', a === current);
+    }
+    $('none').classList.toggle('on', !current && !$('all').checked);
+    $('prev').disabled = !current || !shown.some((a) => a.t < current.t);
+    $('next').disabled = !shown.some((a) => a.t > T);
+    for (const [t, mark] of [...commitMarks, ...mergeMarks]) mark.classList.toggle('future', t > T);
+    for (const b of document.querySelectorAll('[data-jump]')) b.setAttribute('aria-pressed', +b.dataset.jump === T);
+  }
+  function set(t) { T = Math.max(T0, Math.min(T1, Math.round(t))); render(); }
+
+  // --- controls
+  $('prev').onclick = () => { const shown = visible(); const cur = shown.filter((a) => a.t <= T).pop(); const before = cur && shown.filter((a) => a.t < cur.t).pop(); if (before) set(before.t); };
+  $('next').onclick = () => { const after = visible().find((a) => a.t > T); if (after) set(after.t); };
+  for (const b of document.querySelectorAll('[data-jump]')) b.onclick = () => set(+b.dataset.jump);
+  for (const lane of lanes) lane.box.onchange = () => { lane.track.parentElement.hidden = !lane.box.checked; render(); };
+  $('all').onchange = () => { $('milestones').classList.toggle('all', $('all').checked); render(); };
+  const drag = (e) => { const r = plot.getBoundingClientRect(); set(T0 + (e.clientX - r.left) / r.width * (T1 - T0)); };
+  plot.onpointerdown = (e) => { plot.setPointerCapture(e.pointerId); tl.classList.add('dragging'); drag(e); };
+  plot.onpointermove = (e) => { if (plot.hasPointerCapture(e.pointerId)) drag(e); };
+  plot.onpointerup = plot.onpointercancel = () => tl.classList.remove('dragging');
+  $('theme').onclick = () => {
+    const root = document.documentElement;
+    const dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    root.dataset.theme = dark ? 'light' : 'dark';
+  };
+
+  // --- the full log, on demand
+  const link = (href, text) => el('a', { href }, text);
+  $('log').tBodies[0].append(...data.commits.map((c) => el('tr', {},
+    el('td', {}, fmt(c.t)), el('td', {}, link(`${REPO}/commit/${c.h}`, el('code', {}, c.h))), el('td', {}, c.s), el('td', {}, c.m == null ? 'not on main' : fmt(c.m)))));
+  $('prs').tBodies[0].append(...data.prs.map((p) => el('tr', {},
+    el('td', {}, fmt(p.t)), el('td', {}, link(`${REPO}/pull/${p.n}`, '#' + p.n)), el('td', {}, p.s),
+    el('td', {}, p.m != null ? `merged at ${fmt(p.m)}` : p.state === 'OPEN' ? 'open' : 'closed, not merged'))));
+
+  render();
+
+  // self-check of the key moments against the page's own tables
+  const reached = (col, t) => cells.filter((td) => td.cellIndex === col && +td.dataset.at <= t).length;
+  console.assert(reached(1, BUDGET) === 1 && reached(1, 867) === 10, 'stories written');
+  console.assert(reached(3, MAIN - 1) === 0 && reached(3, MAIN) === 10, 'stories on main');
+  console.assert(articles.every((a, i) => !i || a.t > articles[i - 1].t), 'milestones are in time order with distinct times');
+  console.assert(data.commits.length > 0, 'git data is embedded');
+})();
+</script>
+</body>
+</html>
