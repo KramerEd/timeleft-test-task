@@ -1,6 +1,7 @@
-import { Pressable, StyleSheet, TextInput } from 'react-native';
+import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
-import { Text, View, useThemeColor } from '@/components/Themed';
+import { Text } from '@/components/Text';
+import { radius, space, type, useColors } from '@/constants/theme';
 
 type Props = {
   value: string;
@@ -9,20 +10,20 @@ type Props = {
 
 /** The search field of the Events screen, with a clear action while it holds text. */
 export function SearchField({ value, onChange }: Props) {
-  const color = useThemeColor({}, 'text');
+  const colors = useColors();
   return (
-    <View style={styles.row}>
+    <View style={[styles.row, { backgroundColor: colors.field }]}>
       <TextInput
         testID="search-input"
         accessibilityLabel="Search Events"
         placeholder="Search by type, zone or city"
-        placeholderTextColor="#888"
+        placeholderTextColor={colors.secondary}
         value={value}
         onChangeText={onChange}
         autoCapitalize="none"
         autoCorrect={false}
         returnKeyType="search"
-        style={[styles.input, { color }]}
+        style={[styles.input, { color: colors.ink }]}
       />
       {value !== '' && (
         <Pressable
@@ -32,7 +33,7 @@ export function SearchField({ value, onChange }: Props) {
           hitSlop={8}
           onPress={() => onChange('')}
           style={styles.clear}>
-          <Text>Clear</Text>
+          <Text tone="secondary">Clear</Text>
         </Pressable>
       )}
     </View>
@@ -43,12 +44,10 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginHorizontal: 8,
-    marginTop: 8,
-    borderWidth: 1,
-    borderColor: '#ccc',
-    borderRadius: 8,
+    marginHorizontal: space.sm,
+    marginTop: space.sm,
+    borderRadius: radius.md,
   },
-  input: { flex: 1, paddingHorizontal: 12, paddingVertical: 10, fontSize: 16 },
-  clear: { paddingHorizontal: 12, paddingVertical: 10 },
+  input: { flex: 1, paddingHorizontal: space.md, paddingVertical: 10, fontSize: type.body.fontSize },
+  clear: { paddingHorizontal: space.md, paddingVertical: 10 },
 });

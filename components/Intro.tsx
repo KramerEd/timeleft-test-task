@@ -5,7 +5,7 @@ import { StyleSheet, useWindowDimensions } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useDerivedValue, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
-import { useThemeColor } from './Themed';
+import { useColors } from '@/constants/theme';
 
 const DURATION = 900;
 
@@ -16,8 +16,7 @@ export function Intro() {
   // Only the first path counts: a cold start from a link does not begin at "/".
   const [done, setDone] = useState(pathname !== '/' || reduced);
   const { width, height } = useWindowDimensions();
-  const cover = useThemeColor({}, 'background');
-  const ring = useThemeColor({}, 'text');
+  const { ground: cover, ink: ring } = useColors();
   const far = Math.hypot(width, height) / 2;
   const hole = useSharedValue(0);
   // The cover is the stroke of one circle; the stroke is `2 * far` wide, so its inner edge is the hole.

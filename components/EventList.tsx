@@ -1,12 +1,14 @@
 import { FlashList, type FlashListRef } from '@shopify/flash-list';
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Button, StyleSheet } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { EventCard } from '@/components/EventCard';
 import { FilterSheet } from '@/components/FilterSheet';
 import { SearchField } from '@/components/SearchField';
 import { StatusChips } from '@/components/StatusChips';
-import { Text, View } from '@/components/Themed';
+import { Text } from '@/components/Text';
+import { TextButton } from '@/components/TextButton';
+import { space, useColors } from '@/constants/theme';
 import { useEvents } from '@/components/useEvents';
 import { emptyState, type EmptyAction } from '@/domain/emptyState';
 import type { Event } from '@/domain/events';
@@ -20,6 +22,7 @@ export function EventList() {
   const [query, setQuery] = useState('');
   const [filters, setFilters] = useState(NO_FILTERS);
   const list = useRef<FlashListRef<Event>>(null);
+  const colors = useColors();
 
   // A new selection, search, filter or sort order starts at the top. A scroll, not a `key`: a key rebuilds every card on each keystroke (#37).
   useEffect(() => {
@@ -29,7 +32,7 @@ export function EventList() {
   if (isPending) {
     return (
       <View testID="events-loading" style={styles.state}>
-        <ActivityIndicator accessibilityLabel="Loading Events" />
+        <ActivityIndicator color={colors.secondary} accessibilityLabel="Loading Events" />
       </View>
     );
   }
@@ -38,7 +41,7 @@ export function EventList() {
     return (
       <View testID="events-error" style={styles.state}>
         <Text>Could not load the Events.</Text>
-        <Button testID="events-retry" title="Try again" onPress={() => refetch()} />
+        <TextButton testID="events-retry" title="Try again" onPress={() => refetch()} />
       </View>
     );
   }
@@ -69,7 +72,7 @@ export function EventList() {
           <View testID="events-empty" style={styles.empty}>
             <Text style={styles.cause}>{empty.text}</Text>
             {empty.actions.map((action) => (
-              <Button key={action} {...EMPTY_ACTIONS[action]} onPress={act[action]} />
+              <TextButton key={action} {...EMPTY_ACTIONS[action]} onPress={act[action]} />
             ))}
           </View>
         }
@@ -96,17 +99,17 @@ const EMPTY_ACTIONS: Record<EmptyAction, { testID: string; title: string }> = {
 
 function RefreshError() {
   return (
-    <Text testID="events-refresh-error" accessibilityRole="alert" style={styles.refreshError}>
+    <Text testID="events-refresh-error" accessibilityRole="alert" variant="label" tone="secondary" style={styles.refreshError}>
       Could not refresh. This list may be out of date.
     </Text>
   );
 }
 
 const styles = StyleSheet.create({
-  state: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12 },
+  state: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.md },
   // At the top, not centred: the keyboard covers the centre of the list while the user types a search.
-  empty: { flex: 1, alignItems: 'center', gap: 12, paddingTop: 48, paddingHorizontal: 24 },
+  empty: { flex: 1, alignItems: 'center', gap: space.sm, paddingTop: space.xxl + space.lg, paddingHorizontal: space.xl },
   cause: { textAlign: 'center' },
   content: { flexGrow: 1 },
-  refreshError: { padding: 12, textAlign: 'center' },
+  refreshError: { padding: space.md, textAlign: 'center' },
 });

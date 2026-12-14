@@ -1,7 +1,9 @@
 import { useState, type ReactNode } from 'react';
-import { Button, Modal, Pressable, View as Backdrop, ScrollView, StyleSheet } from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
-import { Text, View } from '@/components/Themed';
+import { Text } from '@/components/Text';
+import { TextButton } from '@/components/TextButton';
+import { pressed, radius, space, useColors } from '@/constants/theme';
 import type { Event } from '@/domain/events';
 import { activeCount, cityOptions, NO_FILTERS, typeOptions, type Filters, type SortOrder } from '@/domain/filters';
 
@@ -23,6 +25,7 @@ export function FilterSheet({ events, value, onChange }: Props) {
   const [open, setOpen] = useState(false);
   const count = activeCount(value);
   const close = () => setOpen(false);
+  const colors = useColors();
 
   return (
     <>
@@ -31,15 +34,15 @@ export function FilterSheet({ events, value, onChange }: Props) {
         accessibilityRole="button"
         accessibilityLabel={`Filters, ${count} active`}
         onPress={() => setOpen(true)}
-        style={styles.button}>
+        style={(state) => [styles.button, { borderColor: colors.hairline }, state.pressed && pressed]}>
         <Text>{count ? `Filters (${count})` : 'Filters'}</Text>
       </Pressable>
       <Modal visible={open} transparent animationType="slide" onRequestClose={close}>
-        <Backdrop style={styles.backdrop}>
-          <View testID="filters-sheet" style={styles.sheet}>
+        <View style={[styles.backdrop, { backgroundColor: colors.scrim }]}>
+          <View testID="filters-sheet" style={[styles.sheet, { backgroundColor: colors.ground }]}>
             <View style={styles.header}>
-              <Button testID="filters-clear" title="Clear" onPress={() => onChange(NO_FILTERS)} />
-              <Button testID="filters-done" title="Done" onPress={close} />
+              <TextButton testID="filters-clear" title="Clear" onPress={() => onChange(NO_FILTERS)} />
+              <TextButton testID="filters-done" title="Done" onPress={close} />
             </View>
             <ScrollView>
               <Group title="Event type">
@@ -79,7 +82,7 @@ export function FilterSheet({ events, value, onChange }: Props) {
               </Group>
             </ScrollView>
           </View>
-        </Backdrop>
+        </View>
       </Modal>
     </>
   );
@@ -88,21 +91,29 @@ export function FilterSheet({ events, value, onChange }: Props) {
 function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
     <>
-      <Text style={styles.title}>{title}</Text>
+      <Text variant="label" tone="secondary" style={styles.title}>
+        {title}
+      </Text>
       <View style={styles.options}>{children}</View>
     </>
   );
 }
 
 function Option(props: { id: string; label: string; selected: boolean; onPress: () => void }) {
+  const colors = useColors();
   return (
     <Pressable
       testID={props.id}
       accessibilityRole="button"
       accessibilityState={{ selected: props.selected }}
       onPress={props.onPress}
-      style={[styles.option, props.selected && styles.selected]}>
-      <Text>{props.label}</Text>
+      style={(state) => [
+        styles.option,
+        { borderColor: props.selected ? colors.ink : colors.hairline },
+        props.selected && { backgroundColor: colors.ink },
+        state.pressed && pressed,
+      ]}>
+      <Text style={props.selected && { color: colors.ground }}>{props.label}</Text>
     </Pressable>
   );
 }
@@ -110,20 +121,18 @@ function Option(props: { id: string; label: string; selected: boolean; onPress: 
 const styles = StyleSheet.create({
   button: {
     alignSelf: 'flex-start',
-    marginHorizontal: 8,
-    marginBottom: 8,
-    paddingHorizontal: 12,
+    marginHorizontal: space.sm,
+    marginBottom: space.sm,
+    paddingHorizontal: space.md,
     paddingVertical: 6,
-    borderRadius: 8,
+    borderRadius: radius.sm,
     borderWidth: 1,
-    borderColor: '#ccc',
   },
-  backdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: '#0006' },
-  sheet: { maxHeight: '80%', padding: 16, paddingBottom: 32, borderTopLeftRadius: 16, borderTopRightRadius: 16 },
+  backdrop: { flex: 1, justifyContent: 'flex-end' },
+  sheet: { maxHeight: '80%', padding: space.lg, paddingBottom: space.xxl, borderTopLeftRadius: radius.md, borderTopRightRadius: radius.md },
   header: { flexDirection: 'row', justifyContent: 'space-between' },
-  title: { fontSize: 13, fontWeight: '600', marginTop: 12, marginBottom: 6 },
+  title: { fontWeight: '600', marginTop: space.md, marginBottom: 6 },
   // The options wrap, so all Cities fit on the sheet and a test can tap each one without a scroll.
   options: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  option: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 8, borderWidth: 1, borderColor: '#ccc' },
-  selected: { borderColor: '#2f95dc', backgroundColor: '#2f95dc33' },
+  option: { paddingHorizontal: space.md, paddingVertical: 6, borderRadius: radius.sm, borderWidth: 1 },
 });

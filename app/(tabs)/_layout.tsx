@@ -1,16 +1,18 @@
 import { SymbolView } from 'expo-symbols';
 import { Tabs } from 'expo-router';
 
-import Colors from '@/constants/Colors';
-import { useColorScheme } from '@/components/useColorScheme';
+import { type, useColors } from '@/constants/theme';
 
 export default function TabLayout() {
-  const colorScheme = useColorScheme();
+  const colors = useColors();
 
   return (
     <Tabs
       screenOptions={{
-        tabBarActiveTintColor: Colors[colorScheme].tint,
+        tabBarActiveTintColor: colors.ink,
+        tabBarInactiveTintColor: colors.secondary,
+        headerTitleStyle: type.heading,
+        headerShadowVisible: false,
       }}>
       <Tabs.Screen
         name="index"

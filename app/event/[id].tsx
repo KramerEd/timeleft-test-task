@@ -2,7 +2,8 @@ import { Link, useLocalSearchParams } from 'expo-router';
 import { ActivityIndicator, ScrollView } from 'react-native';
 
 import { EventDetails } from '@/components/EventDetails';
-import { Text } from '@/components/Themed';
+import { Text } from '@/components/Text';
+import { space } from '@/constants/theme';
 import { useEvent } from '@/components/useEvents';
 
 export default function EventScreen() {
@@ -14,7 +15,7 @@ export default function EventScreen() {
     <ScrollView
       testID="event-screen"
       contentInsetAdjustmentBehavior="automatic"
-      contentContainerStyle={{ padding: 16, gap: 8 }}>
+      contentContainerStyle={{ padding: space.lg, gap: space.sm }}>
       {event ? (
         <EventDetails event={event} />
       ) : isPending ? (
@@ -25,8 +26,8 @@ export default function EventScreen() {
         <>
           <Text testID="event-not-found">Event not found</Text>
           {/* dismissTo goes back to the Events screen when it is in the stack, and replaces this screen when it is not. */}
-          <Link dismissTo href="/" testID="event-not-found-action" accessibilityRole="button" style={{ paddingVertical: 12 }}>
-            <Text style={{ color: '#2e78b7' }}>Browse events</Text>
+          <Link dismissTo href="/" testID="event-not-found-action" accessibilityRole="button" style={{ paddingVertical: space.md }}>
+            <Text style={{ fontWeight: '600', textDecorationLine: 'underline' }}>Browse events</Text>
           </Link>
         </>
       )}
