@@ -32,4 +32,68 @@ Your specifics:
 
 - `Bash` {"command":"cat components/EventList.tsx components/StatusChips.tsx domain/summary.ts domain/events.ts components/EventCard.tsx; cat domain/summary.test.ts | he
 
-- `Bash` {"command":"cat .scratch/event-discovery/spec.md .argent/README.md; cat .scratch/event-discovery/issues/*6* 2>/dev/null | head -5","description":"Read spec and
+- `Bash` {"command":"cat .scratch/event-discovery/spec.md .argent/README.md; cat .scratch/event-discovery/issues/*6* 2>/dev/null | head -5","description":"Read spec and 
+
+- `Bash` {"command":"cd /private/tmp/claude-501/-Users-[redacted]-orca-workspaces-timeleft-test-task-megrim/ebcc5382-920c-430c-863b-f6ad4d01d48d/scratchpad && curl -s ht
+
+- `Bash` {"command":"cat > domain/filters.test.ts <<'EOF'\nimport { normalise } from './events';\nimport { activeCount, cityOptions, NO_FILTERS, sorted, typeOptions, wit
+
+- `Bash` {"command":"python3 - <<'EOF'\nimport re\np='domain/filters.ts'; s=open(p).read()\ns=s.replace(\"const byId = (a: Event, b: Event) => soonestFirst({ ...a, time:
+
+- `Bash` {"command":"cat components/Themed.tsx | sed -n 1,60p; cat \"app/(tabs)/index.tsx\"","description":"Read Themed and the Events screen"}
+
+- `Bash` {"command":"cat > components/FilterSheet.tsx <<'EOF'\nimport { useState, type ReactNode } from 'react';\nimport { Button, Modal, Pressable, View as Backdrop, Sc
+
+- `Skill` {"skill":"argent-create-e2e"}
+
+- `Bash` {"command":"npx expo lint; echo lint=$?","description":"Confirm lint exit code"}
+
+- `Bash` {"command":"cd ~/.claude/skills/argent-create-e2e/references && cat qa-regression.md live-authoring.md; grep -n -i -B2 -A12 \"matches\\|regex\" e2e-yaml.md | he
+
+- `ToolSearch` {"query":"select:mcp__argent__e2e-start-recording,mcp__argent__e2e-add-step,mcp__argent__e2e-add-echo,mcp__argent__e2e-finish-recording,mcp__argent__native-find
+
+- `Bash` {"command":"F=~/.claude/projects/-Users-[redacted]-orca-workspaces-timeleft-test-task-megrim/ebcc5382-920c-430c-863b-f6ad4d01d48d/tool-results/bf83kupxm.txt; se
+
+- `Bash` {"command":"F=~/.claude/projects/-Users-[redacted]-orca-workspaces-timeleft-test-task-megrim/ebcc5382-920c-430c-863b-f6ad4d01d48d/tool-results/bf83kupxm.txt; se
+
+- `Bash` {"command":"LOCK=/private/tmp/claude-501/-Users-[redacted]-orca-workspaces-timeleft-test-task-megrim/ebcc5382-920c-430c-863b-f6ad4d01d48d/scratchpad/device2.loc
+
+- `Bash` {"command":"git status --short | grep -v ai-history; git log --oneline -2; npx tsc --noEmit && npm test 2>&1 | grep Tests:; lsof -ti :8081; ls -d /private/tmp/c
+
+- `Bash` {"command":"LOCK=/private/tmp/claude-501/-Users-[redacted]-orca-workspaces-timeleft-test-task-megrim/ebcc5382-920c-430c-863b-f6ad4d01d48d/scratchpad/device2.loc
+
+- `Bash` {"command":"lsof -ti :8081 | xargs -r kill; sleep 1; (nohup npx expo start > /private/tmp/claude-501/-Users-[redacted]-orca-workspaces-timeleft-test-task-megrim
+
+Start recording `qa-events-filter-sort` on iOS.
+
+- `mcp__argent__e2e-start-recording` {"name":"qa-events-filter-sort","project_root":"~/Desktop/work/timeleft-test-task/.claude/worktrees/agent-ad1ebc30d609877d0"}
+
+- `mcp__argent__e2e-add-echo` {"name":"qa-events-filter-sort","project_root":"~/Desktop/work/timeleft-test-task/.claude/worktrees/agent-ad1ebc30d609877d0","message":"Start state: the app is 
+
+- `mcp__argent__e2e-add-step` {"name":"qa-events-filter-sort","project_root":"~/Desktop/work/timeleft-test-task/.claude/worktrees/agent-ad1ebc30d609877d0","command":"restart-app","args":"{\"
+
+- `mcp__argent__e2e-add-step` {"name":"qa-events-filter-sort","project_root":"~/Desktop/work/timeleft-test-task/.claude/worktrees/agent-ad1ebc30d609877d0","command":"await-ui-element","args"
+
+- `mcp__argent__e2e-add-step` {"name":"qa-events-filter-sort","project_root":"~/Desktop/work/timeleft-test-task/.claude/worktrees/agent-ad1ebc30d609877d0","command":"await-ui-element","args"
+
+- `mcp__argent__native-find-views` {"udid":"6255C9C0-A574-489B-BABA-4A40DACFCC34","bundleId":"com.kramered.timeleft","identifier":"events-screen","includeAncestors":false,"includeChildren":false,
+
+- `mcp__argent__describe` {"udid":"6255C9C0-A574-489B-BABA-4A40DACFCC34"}
+
+- `mcp__argent__e2e-add-echo` {"name":"qa-events-filter-sort","project_root":"~/Desktop/work/timeleft-test-task/.claude/worktrees/agent-ad1ebc30d609877d0","message":"Tap the chip \"All\": th
+
+- `mcp__argent__e2e-add-step` {"name":"qa-events-filter-sort","project_root":"~/Desktop/work/timeleft-test-task/.claude/worktrees/agent-ad1ebc30d609877d0","command":"gesture-tap","args":"{\"
+
+- `mcp__argent__e2e-add-step` {"name":"qa-events-filter-sort","project_root":"~/Desktop/work/timeleft-test-task/.claude/worktrees/agent-ad1ebc30d609877d0","command":"await-ui-element","args"
+
+- `mcp__argent__native-find-views` {"udid":"6255C9C0-A574-489B-BABA-4A40DACFCC34","bundleId":"com.kramered.timeleft","identifier":"event-card-evt_777","includeAncestors":false,"includeChildren":f
+
+- `mcp__argent__e2e-add-echo` {"name":"qa-events-filter-sort","project_root":"~/Desktop/work/timeleft-test-task/.claude/worktrees/agent-ad1ebc30d609877d0","message":"Tap the Filters button: 
+
+- `mcp__argent__e2e-add-step` {"name":"qa-events-filter-sort","project_root":"~/Desktop/work/timeleft-test-task/.claude/worktrees/agent-ad1ebc30d609877d0","command":"gesture-tap","args":"{\"
+
+- `mcp__argent__e2e-add-step` {"name":"qa-events-filter-sort","project_root":"~/Desktop/work/timeleft-test-task/.claude/worktrees/agent-ad1ebc30d609877d0","command":"await-ui-element","args"
+
+- `mcp__argent__screenshot` {"udid":"6255C9C0-A574-489B-BABA-4A40DACFCC34"}
+
+- `mcp__argent__describe` {"udid":"6255C9C0-A574-489B-BABA-4A40DACFCC34"}
