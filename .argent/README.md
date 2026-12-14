@@ -91,3 +91,16 @@ Pass `--device <UDID>` when more than one simulator is booted.
 - The live `await-ui-element` also misses `event-card-<id>` on iOS: the card is a container. Prove a card live with `native-find-views`; the runner finds it.
 - Android fades the scroll indicator of a list after its first layout. `await: { idle: true }` then passes with the warning "a small part of it was still changing".
   The Event list sets `persistentScrollbar`, so the indicator does not fade. Keep that prop.
+
+## 9. Verified in #11
+
+- `qa-events-refresh` cannot prove that new data arrived. The Feed is static, so the list is the same before and after the pull.
+  The test proves only that the pull leaves the list in place and that `events-error` does not replace it.
+  It does not prove that a request went out: it would also pass with no refresh handler. The refresh indicator was checked by eye on both platforms.
+- The test does not tap `status-chip-all`. The chip arrives with #5, which re-records the test.
+- The test checks `events-error` as `hidden` without a `visible` check first. The happy path never shows that id, so a typo in it would also pass.
+- No test covers a failed refresh; a test cannot break the network. A failed refresh keeps the list and shows `events-refresh-error` above the first card.
+  It was forced by hand on both platforms, with a fetch that throws.
+- A failed load or refresh shows its message after about 7 seconds. TanStack Query retries a failed fetch three times first.
+- `swipe: { from: { id: event-card-evt_777 }, direction: down }` starts the system refresh indicator on iOS and on Android.
+- On Android the live `await-ui-element` also misses the container ids `events-screen` and `event-card-<id>`. The test runner finds them.
