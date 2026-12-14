@@ -25,7 +25,7 @@ export type Event = {
   id: string;
   /** Event type, lower-case, or "Other". */
   type: string;
-  /** Event time in epoch milliseconds, read as UTC. `null` for an Incomplete Event. */
+  /** Event time: wall-clock time in the City, as epoch milliseconds read as UTC. `null` for an Incomplete Event. */
   time: number | null;
   zone: string | null;
   /** The id of the City in the Feed. Two Cities can share a name, so a filter compares ids. */
@@ -39,7 +39,7 @@ export type Event = {
   status: Status;
 };
 
-/** Turns the Feed into Events by the normalisation table of the spec. `now` is epoch milliseconds. */
+/** Turns the Feed into Events by the normalisation table of the spec. `now` is `wallClockNow()`: the wall clock of the device. */
 export function normalise(feed: FeedRecord[], now: number): Event[] {
   const events = new Map<string, Event>();
   for (const record of feed) {
