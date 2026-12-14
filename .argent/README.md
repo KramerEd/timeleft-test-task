@@ -143,3 +143,11 @@ Pass `--device <UDID>` when more than one simulator is booted.
 - `qa-events-location` gates on three Feed records: `evt_530` (a Zone and no City), `evt_280` (a City and no Zone name) and `evt_1147` (neither).
 - A simulator booted for the first time asks "Open in timeleft-test-task?" on the first `open-url`. Tap "Open" once by hand; the test does not answer it.
 - A new simulator takes the keyboards of the Mac. With a non-Latin keyboard first, `type:` writes other letters and the search finds nothing. Put an English keyboard first in the simulator settings.
+
+## 15. Verified in #61
+
+- Jest now proves what sections 10 and 12 could not: `__tests__/feed.test.tsx` renders the real routes with a controlled `fetch`.
+  It covers a refresh that brings new data, a failed refresh, a failed first load with its retry, an empty Feed, a `live` Event and a shared link with a failed Feed.
+- With `onRefresh` removed from the list, that Jest test fails. `qa-events-refresh` still passes; it proves only that a pull on a real device leaves the list in place.
+- `qa-events-refresh` now checks `events-refresh-error`, the id a failed refresh shows. A failed refresh never shows `events-error`.
+- The check is still `hidden` with no `visible` first: a test on a device cannot break the network. Jest sees the id `visible` in the failure case.

@@ -97,6 +97,7 @@ One "Events" screen lists the Feed. The user narrows the list with a search fiel
 - Shows Event type, Zone, City, Country, Event time, Status, Booked and Capacity, the fill bar, and a Share button. A past or cancelled Event has no fill bar, as on the Event card.
 - It loads the Feed by itself through the shared cache, so it works before the list has loaded.
 - An unknown id shows "Event not found" with an action that opens the Events screen.
+- A failed load shows "Could not load the Event." with a retry action: a shared link can open before any Feed has loaded.
 - No Book button. No booking API exists.
 
 ### Share and deep link

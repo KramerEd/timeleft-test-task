@@ -71,6 +71,7 @@ export function EventList() {
   return (
     <FlashList
       ref={list}
+      testID="events-list"
       contentInsetAdjustmentBehavior="never"
       scrollIndicatorInsets={{ top: under }}
       progressViewOffset={under}

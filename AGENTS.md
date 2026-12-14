@@ -96,6 +96,7 @@ Without an integration pull request, the owner merges the stack bottom-up. After
 The **export** is the only path a transcript takes into the repository. It strips the owner's private data; the repository goes public at delivery.
 
 1. Run `node scripts/export-ai-history.mjs` after the last code change. Done when it prints `Exported N transcripts` and exits 0.
+   The export replaces the whole `ai-history/` folder. After a merge that touches `ai-history/`, run it again: do not resolve a transcript conflict by hand. Done when `node scripts/verify-ai-history.mjs` exits 0.
 2. Stage `ai-history/` in the same commit as the change. Done when `ai-history/<your session id>.md` is in the commit.
 3. End the pull request body with a section **AI history**, above `Closes #<issue>`: the session id, one line on what the human decided, one line on what the agent did, a link to `ai-history/<session>.md`.
 
