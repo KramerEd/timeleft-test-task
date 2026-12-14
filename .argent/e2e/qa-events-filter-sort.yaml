@@ -1,0 +1,41 @@
+version: 2
+steps:
+  - echo: 'Start state: the app is installed. Launch it and expect the Events screen with the Summary row, "Upcoming" selected and no filter'
+  - launch: com.kramered.timeleft
+  - await: { visible: { id: events-screen }, timeout: 15000 }
+  - await: { visible: { id: status-chip-all }, timeout: 15000 }
+  - await: { idle: true }
+  - echo: 'Tap the chip "All": the list shows every Event, so event-card-evt_777 (past, the earliest Event) is the first card'
+  - tap: { id: status-chip-all }
+  - await: { visible: { id: event-card-evt_777 } }
+  - echo: 'Tap the Filters button: the filter sheet opens'
+  - tap: { id: filters-button }
+  - await: { visible: { id: filters-sheet } }
+  - await: { idle: true }
+  - echo: 'Pick the City Zürich (city-option-10) and tap Done: the sheet closes, the button counts 1 filter, the first Zürich Event event-card-evt_536 shows and the Paris Event event-card-evt_777 leaves the list'
+  - tap: { id: city-option-10 }
+  - tap: { id: filters-done }
+  - await: { hidden: { id: filters-sheet } }
+  - assert: { text: { in: { id: filters-button }, contains: 'Filters, 1 active' } }
+  - await: { visible: { id: event-card-evt_536 } }
+  - assert: { hidden: { id: event-card-evt_777 } }
+  - echo: 'Open the sheet, tap Clear and Done: no filter is active and event-card-evt_777 is the first card again'
+  - tap: { id: filters-button }
+  - await: { visible: { id: filters-clear } }
+  - await: { idle: true }
+  - tap: { id: filters-clear }
+  - tap: { id: filters-done }
+  - await: { hidden: { id: filters-clear } }
+  - assert: { text: { in: { id: filters-button }, contains: 'Filters, 0 active' } }
+  - await: { visible: { id: event-card-evt_777 } }
+  - echo: 'Tap the chip "Upcoming", open the sheet, pick the sort order "Latest" and tap Done: event-card-evt_1000 (the latest upcoming Event) is the first card and its label reads "N seats left"'
+  - tap: { id: status-chip-upcoming }
+  - await: { hidden: { id: event-card-evt_777 } }
+  - tap: { id: filters-button }
+  - await: { visible: { id: sort-option-latest } }
+  - await: { idle: true }
+  - tap: { id: sort-option-latest }
+  - tap: { id: filters-done }
+  - await: { hidden: { id: sort-option-latest } }
+  - await: { visible: { id: event-card-evt_1000 } }
+  - assert: { text: { in: { id: event-card-evt_1000-availability }, matches: '^\d+ seats left$' } }

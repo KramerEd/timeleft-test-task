@@ -3,14 +3,17 @@ import { useState } from 'react';
 import { ActivityIndicator, Button, StyleSheet } from 'react-native';
 
 import { EventCard } from '@/components/EventCard';
+import { FilterSheet } from '@/components/FilterSheet';
 import { StatusChips } from '@/components/StatusChips';
 import { Text, View } from '@/components/Themed';
 import { useEvents } from '@/components/useEvents';
+import { activeCount, NO_FILTERS, sorted, withFilters } from '@/domain/filters';
 import { summarise, withStatus, type StatusFilter } from '@/domain/summary';
 
 export function EventList() {
   const { data, isPending, isError, refetch } = useEvents();
   const [selected, setSelected] = useState<StatusFilter>('upcoming');
+  const [filters, setFilters] = useState(NO_FILTERS);
 
   if (isPending) {
     return (
@@ -27,18 +30,24 @@ export function EventList() {
       </View>
     );
   }
-  const shown = withStatus(data, selected);
+  // The Summary follows the Event type and the City, but not the selected Status.
+  const narrowed = withFilters(data, filters);
+  const shown = sorted(withStatus(narrowed, selected), filters.sort);
   return (
     <>
-      <StatusChips summary={summarise(data)} selected={selected} onSelect={setSelected} />
+      <StatusChips summary={summarise(narrowed)} selected={selected} onSelect={setSelected} />
+      <FilterSheet events={data} value={filters} onChange={setFilters} />
       {shown.length === 0 ? (
         <View testID="events-empty" style={styles.state}>
           <Text>No Events.</Text>
+          {activeCount(filters) > 0 && (
+            <Button testID="events-empty-clear" title="Clear filters" onPress={() => setFilters(NO_FILTERS)} />
+          )}
         </View>
       ) : (
         <FlashList
-          // A new selection starts at the top. Without the key FlashList holds the visible card in place, so "All" opens in the middle of the list.
-          key={selected}
+          // A new selection, filter or sort order starts at the top. Without the key FlashList holds the visible card in place, so "All" opens in the middle of the list.
+          key={JSON.stringify([selected, filters])}
           data={shown}
           // Android fades the scroll indicator after the first layout; an Argent idle wait reads the fade as a loading screen.
           persistentScrollbar
