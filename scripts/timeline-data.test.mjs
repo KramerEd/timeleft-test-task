@@ -40,6 +40,8 @@ test('owner messages are the typed turns, not tool results or turns the tools wr
     turn('Generate a short git branch name that summarizes the coding task'),
     turn('This session is being continued from a previous conversation'),
     turn('[Request interrupted by user]'),
+    turn("The user hasn't heard from you in a while"),
+    turn('[SYSTEM NOTIFICATION - NOT USER INPUT]'),
     turn('Message Type: FINAL_ANSWER', { author: '/root/spec' }),
     turn('prompt of a subagent', { isSidechain: true }),
     turn('injected', { isMeta: true }),

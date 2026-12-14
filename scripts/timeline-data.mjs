@@ -27,7 +27,7 @@ export function reachedMain(hash, mains, isAncestor) {
 
 // The ISO times of the messages that the owner sent, from one exported transcript (.jsonl text).
 // Left out: tool results, subagent turns, summaries, and turns that the tools write themselves.
-const MACHINE = /^(<(?!command-)|\[Request interrupted|Generate a short git branch name|This session is being continued|Message Type:)/;
+const MACHINE = /^(<(?!command-)|\[Request interrupted|Generate a short git branch name|The user hasn't heard from you|\[SYSTEM NOTIFICATION|This session is being continued|Message Type:)/;
 export function ownerMessageTimes(jsonl) {
   const times = [];
   for (const line of jsonl.split('\n')) {
