@@ -79,6 +79,7 @@ When a session hands issues to subagents, their pull requests form a **stack**: 
 2. Branch from the branch of the blocking issue. Use `main` when the issue has no open blocker. With several blockers, branch from one and merge the others in.
 3. Open the pull request with the blocker's branch as base. Done when `gh pr view --json baseRefName` names that branch.
 4. Start the body with `Stacked on #<pull request>`.
+5. The session that started the subagents writes the summary of all work into the **master pull request**: the one at the bottom of the stack, based on `main`. Add a section **Stack** to its body, after Summary: one line per pull request of the stack, with its number, its issue and what it does. Done when every pull request of the stack has a line.
 
 The owner merges the stack bottom-up. After a parent merges, merge `origin/main` into the child and run `gh pr edit --base main`. `Closes #<issue>` fires only on a merge into `main`, so every pull request of the stack must reach `main` itself.
 
