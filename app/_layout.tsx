@@ -9,6 +9,9 @@ export {
   ErrorBoundary,
 } from 'expo-router';
 
+// A cold start from timeleft://event/<id> puts the Events screen under the Event screen, so Back stays in the app.
+export const unstable_settings = { anchor: '(tabs)' };
+
 const queryClient = new QueryClient();
 
 export default function RootLayout() {

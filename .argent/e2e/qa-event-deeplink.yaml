@@ -1,0 +1,46 @@
+version: 2
+steps:
+  - echo: 'Start state: the app is installed. Launch it, expect the Events screen'
+  - launch: com.kramered.timeleft
+  - await: { visible: { id: events-screen }, timeout: 15000 }
+  - await: { idle: true }
+  - echo: 'On the Events screen. Open timeleft://event/evt_786; expect the Event screen with "Zürich" in event-location and "N seats left" in event-availability'
+  - tool: open-url
+    args:
+      url: timeleft://event/evt_786
+  - await: { visible: { id: event-screen } }
+  - await: { idle: true }
+  - assert: { text: { in: { id: event-location }, contains: Zürich } }
+  - assert: { text: { in: { id: event-availability }, matches: '^\d+ seats left$' } }
+  - echo: 'On the Event screen of evt_786. Go back (header button on iOS, system Back on Android); expect the Events screen'
+  - when: { platform: ios }
+    steps:
+      - tap: { id: BackButton }
+  - when: { platform: android }
+    steps:
+      - tool: button
+        args: { button: back }
+  - await: { hidden: { id: event-screen } }
+  - await: { visible: { id: events-screen } }
+  - await: { idle: true }
+  - assert: { visible: { id: event-card-evt_777 } }
+  - echo: 'On the Events screen. Open timeleft://event/evt_504; expect the Event screen with "Full" in event-availability'
+  - tool: open-url
+    args:
+      url: timeleft://event/evt_504
+  - await: { visible: { id: event-screen } }
+  - await: { idle: true }
+  - assert: { text: { in: { id: event-availability }, equals: Full } }
+  - echo: 'On the Event screen of evt_504. Open timeleft://event/nope; expect "Event not found" with its action'
+  - tool: open-url
+    args:
+      url: timeleft://event/nope
+  - await: { visible: { id: event-not-found } }
+  - await: { idle: true }
+  - assert: { visible: { id: event-not-found-action } }
+  - echo: 'On "Event not found". Tap event-not-found-action; expect the Events screen'
+  - tap: { id: event-not-found-action }
+  - await: { hidden: { id: event-not-found } }
+  - await: { visible: { id: events-screen } }
+  - await: { idle: true }
+  - assert: { visible: { id: event-card-evt_777 } }

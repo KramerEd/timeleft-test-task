@@ -1,4 +1,4 @@
-import { useLocalSearchParams } from 'expo-router';
+import { Link, useLocalSearchParams } from 'expo-router';
 import { ActivityIndicator, ScrollView } from 'react-native';
 
 import { EventDetails } from '@/components/EventDetails';
@@ -22,7 +22,13 @@ export default function EventScreen() {
       ) : isError ? (
         <Text testID="event-error">Could not load the Event.</Text>
       ) : (
-        <Text testID="event-not-found">Event not found</Text>
+        <>
+          <Text testID="event-not-found">Event not found</Text>
+          {/* dismissTo goes back to the Events screen when it is in the stack, and replaces this screen when it is not. */}
+          <Link dismissTo href="/" testID="event-not-found-action" accessibilityRole="button" style={{ paddingVertical: 12 }}>
+            <Text style={{ color: '#2e78b7' }}>Browse events</Text>
+          </Link>
+        </>
       )}
     </ScrollView>
   );
