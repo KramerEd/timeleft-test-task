@@ -98,7 +98,7 @@ fieldset input, .nav input { accent-color: var(--ink); margin: 0; }
 .cursor span { position: absolute; top: 0; right: 6px; font-weight: 600; font-variant-numeric: tabular-nums; background: var(--surface); padding: 0 2px; }
 .dragging .cursor { transition: none; }
 .tick { position: absolute; top: 3px; translate: -50% 0; color: var(--muted); font-variant-numeric: tabular-nums; }
-.phase { position: absolute; top: 3px; bottom: 3px; background: var(--sunk); border-radius: 3px; color: var(--muted); padding: 0 6px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; line-height: 16px; font-size: .75rem; }
+.phase { position: absolute; top: 3px; bottom: 3px; background: var(--sunk); border-radius: 3px; color: var(--muted); padding: 0 8px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; line-height: 16px; font-size: .75rem; }
 .marker { pointer-events: auto; position: absolute; top: 50%; translate: -50% -50%; width: 26px; height: 26px; padding: 0; border: 0; background: none; border-radius: 50%; z-index: 1; }
 .marker::before { content: ""; position: absolute; inset: 6px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 2px var(--surface); }
 .marker.future::before { background: var(--surface); box-shadow: inset 0 0 0 2px var(--c), 0 0 0 2px var(--surface); }
@@ -115,7 +115,7 @@ fieldset input, .nav input { accent-color: var(--ink); margin: 0; }
 figure { margin: 0; }
 .phone { width: 100%; aspect-ratio: 603 / 1311; object-fit: cover; object-position: top; border-radius: 22px; border: 1px solid var(--line); background: #000; display: block; box-shadow: 0 10px 30px -12px rgb(0 0 0 / .35); }
 figcaption { font-size: .8125rem; color: var(--muted); margin-top: 8px; }
-.flag { display: inline-block; font-size: .75rem; border: 1px solid var(--muted); border-radius: 4px; padding: 0 5px; margin-right: 6px; color: var(--ink); }
+.flag { display: inline-block; font-size: .75rem; border: 1px solid var(--muted); border-radius: 4px; padding: 2px 8px; margin-right: 6px; color: var(--ink); }
 table { border-collapse: collapse; width: 100%; font-size: .875rem; font-variant-numeric: tabular-nums; }
 th, td { text-align: left; padding: 7px 10px 7px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
 thead th { font-weight: 600; color: var(--muted); font-size: .8125rem; }
@@ -132,7 +132,7 @@ tbody th { font-weight: 500; }
 .js #milestones:not(.all) article { border-top: 0; padding-top: 0; }
 .meta { font-size: .8125rem; color: var(--muted); margin: 6px 0 12px; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; }
 .meta time { font-variant-numeric: tabular-nums; color: var(--ink); font-weight: 600; }
-.who { border: 1px solid var(--line); border-radius: 4px; padding: 0 6px; color: var(--ink); }
+.who { border: 1px solid var(--line); border-radius: 4px; padding: 2px 8px; color: var(--ink); }
 dl { margin: 0; display: grid; grid-template-columns: 7.2em minmax(0, 1fr); gap: 8px 14px; font-size: .9375rem; }
 dt { color: var(--muted); font-size: .8125rem; padding-top: 2px; }
 dd { margin: 0; }
@@ -339,7 +339,7 @@ footer { margin-top: 64px; border-top: 1px solid var(--line); padding-top: 20px;
         <dt>Problem</dt><dd>Several agents shared one simulator and one emulator. A lock directory was meant to give one agent the devices at a time.</dd>
         <dt>Finding</dt><dd>The agent of #11 saw that the lock never blocked: <q>In the agent shells <code>mkdir</code> is an alias for <code>mkdir -p</code>, so <code>until mkdir "$LOCK"</code> always succeeds</q> (<a href="https://github.com/KramerEd/timeleft-test-task/blob/main/ai-history/ebcc5382-920c-430c-863b-f6ad4d01d48d.md?plain=1#L323">build session, line 323</a>). Test runs of different agents had overlapped on the same device.</dd>
         <dt>Change</dt><dd>The coordinator replaced the lock with <code>/bin/mkdir</code> and told the three running agents <q>to repeat every Argent run made before they held the new lock</q> (<a href="https://github.com/KramerEd/timeleft-test-task/blob/main/ai-history/ebcc5382-920c-430c-863b-f6ad4d01d48d.md?plain=1#L383">build session, line 383</a>). The agent of #11 treated its own earlier recordings as unproven (<a href="https://github.com/KramerEd/timeleft-test-task/blob/main/ai-history/ebcc5382-920c-430c-863b-f6ad4d01d48d.md?plain=1#L442">build session, line 442</a>).</dd>
-        <dt>Why it matters</dt><dd>A pass recorded while another agent drove the same device proves nothing. The runs were thrown away, not kept.</dd>
+        <dt>Why it matters</dt><dd>A pass recorded while another agent drove the same device proves nothing. The agents discarded those runs and ran them again.</dd>
         <dt>Human</dt><dd>None. I learned of it from the report.</dd>
       </dl>
     </article>
@@ -496,7 +496,7 @@ footer { margin-top: 64px; border-top: 1px solid var(--line); padding-top: 20px;
       <li>A refresh in flight restarted its indicator on each key. Now the list instance lives through a keystroke.</li>
     </ul></div>
     <div><h3>Limits of the measurement</h3><ul>
-      <li>One run per cell, on a development build. Read the ratio, not the milliseconds.</li>
+      <li>One run per cell, on a development build. Compare the ratios; the milliseconds are not release numbers.</li>
       <li>The typing was never slow enough to see. The gain is the removed work.</li>
       <li>The agent did not try the scroll without the FlashList setting on a device.</li>
     </ul></div>
@@ -647,7 +647,7 @@ main
 
 <section aria-labelledby="h-raw">
   <h2 id="h-raw">The raw record</h2>
-  <p class="prose">This page is a guide to the evidence, not a replacement for it. The complete conversation history is in <a href="https://github.com/KramerEd/timeleft-test-task/tree/main/ai-history">ai-history/</a>: every session as raw <code>.jsonl</code> and as readable <code>.md</code>, with the transcripts of the subagents. <a href="https://github.com/KramerEd/timeleft-test-task/blob/main/ai-history/README.md">Its README</a> lists what the export removed and why.</p>
+  <p class="prose">This page is a guide to the evidence. The evidence itself is in the repository. The complete conversation history is in <a href="https://github.com/KramerEd/timeleft-test-task/tree/main/ai-history">ai-history/</a>: every session as raw <code>.jsonl</code> and as readable <code>.md</code>, with the transcripts of the subagents. <a href="https://github.com/KramerEd/timeleft-test-task/blob/main/ai-history/README.md">Its README</a> lists what the export removed and why.</p>
 
   <details>
     <summary>All commits and pull requests of the day</summary>
