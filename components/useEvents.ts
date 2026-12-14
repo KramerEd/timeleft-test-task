@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 
 import { normalise, soonestFirst, type Event } from '@/domain/events';
+import { wallClockNow } from '@/domain/eventTime';
 
 const FEED_URL = 'https://cdn.timeleft.com/frontend-tech-test/mobile-events.json';
 
@@ -9,7 +10,7 @@ async function fetchEvents(): Promise<Event[]> {
   if (!response.ok) throw new Error(`The Feed answered ${response.status}`);
   const feed = await response.json();
   if (!Array.isArray(feed)) throw new Error('The Feed is not a list');
-  return normalise(feed, Date.now()).sort(soonestFirst);
+  return normalise(feed, wallClockNow()).sort(soonestFirst);
 }
 
 const eventsQuery = { queryKey: ['events'], queryFn: fetchEvents };

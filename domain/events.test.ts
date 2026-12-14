@@ -8,7 +8,8 @@ import {
   type FeedRecord,
 } from './events';
 
-// Every record below is copied from the Feed (2026-12-14).
+// A record with an id `evt_<number>` is copied from the Feed (2026-12-14), field by field.
+// A record with an id `evt_x_...`, or with no id, is made up: the Feed has no such case.
 const NOW = Date.parse('2026-12-14T12:00:00Z');
 
 const paris = { id: 1, name: 'Paris', country: { id: 1, name: 'France' } };
@@ -84,16 +85,32 @@ describe('normalise: one case per row of the normalisation table', () => {
     expect(one({ id: 'evt_123', type: 'run', date: '2027-12-30T07:00:00Z', zone: { id: 4, name: 'Montmartre', city: paris }, booked: 0, capacity: 6, status: 'past' }).status).toBe('past');
   });
 
+  // evt_219 is in the Feed twice, as two different Events. Both records are copied from the Feed.
+  const drink219 = { id: 'evt_219', type: 'drink', date: '2026-10-27T16:00:00Z', zone: { id: 3, name: 'Rive Droite', city: paris }, booked: 2, capacity: 8, status: 'past' };
+  const dinner219 = { id: 'evt_219', type: 'dinner', date: '2027-12-13T20:30:00Z', zone: { id: 28, name: 'Brixton', city: london }, booked: 23, capacity: 40, status: 'upcoming' };
+
   test('Duplicate id evt_219 gives one Event: the first record', () => {
-    const events = normalise(
-      [
-        { id: 'evt_219', type: 'drink', date: '2026-10-27T16:00:00Z', zone: { id: 3, name: 'Rive Droite', city: paris }, booked: 2, capacity: 8, status: 'past' },
-        { id: 'evt_219', type: 'dinner', date: '2027-12-13T20:30:00Z', zone: { id: 28, name: 'Brixton', city: london }, booked: 23, capacity: 40, status: 'upcoming' },
-      ],
-      NOW,
-    );
+    const events = normalise([drink219, dinner219], NOW);
     expect(events).toHaveLength(1);
     expect(events[0]).toMatchObject({ id: 'evt_219', type: 'drink', zone: 'Rive Droite' });
+  });
+
+  test('Duplicate id: the winner follows the order of the Feed, so a reversed Feed opens the other Event', () => {
+    // The known cost of "keep the first". The app has no other key that the server could resolve in a link.
+    const events = normalise([dinner219, drink219], NOW);
+    expect(events).toHaveLength(1);
+    expect(events[0]).toMatchObject({ id: 'evt_219', type: 'dinner', zone: 'Brixton', status: 'upcoming' });
+  });
+
+  test('Duplicate id: the records around it keep their place', () => {
+    const other = { id: 'evt_x_other', type: 'run', date: '2027-01-01T07:00:00Z', zone: null, booked: 1, capacity: 8, status: 'upcoming' };
+    expect(normalise([drink219, other, dinner219], NOW).map((event) => event.id)).toEqual(['evt_219', 'evt_x_other']);
+  });
+
+  test('A record with no id, or a record that is no object, is dropped and does not stop the Feed', () => {
+    // Made-up: the Feed has no such record today. Without an id there is no list key and no link.
+    const feed = [{ type: 'run' }, null, 'text', { id: 7, type: 'run' }, { id: '', type: 'run' }, drink219] as unknown as FeedRecord[];
+    expect(normalise(feed, NOW).map((event) => event.id)).toEqual(['evt_219']);
   });
 });
 

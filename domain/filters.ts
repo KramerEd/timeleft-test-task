@@ -19,11 +19,20 @@ export function withFilters(events: Event[], { type, city }: Filters): Event[] {
 // The same tie-break as `soonestFirst`: ids compare as text.
 const byId = (a: Event, b: Event) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
 
-// Each order puts its Incomplete Events last: `-Infinity` is below every real value.
+/**
+ * The seats a user can book, as a rank for "Most seats left". An open Event (upcoming or live) with seats ranks by them.
+ * Below every such Event: Full (0), then unknown Availability (-1), then past and cancelled (-2), whose seats nobody can book.
+ */
+function bookableSeats({ status, availability }: Event): number {
+  if (status === 'past' || status === 'cancelled') return -2;
+  return availability ?? -1;
+}
+
+// "Latest" puts its Incomplete Events last: `-Infinity` is below every real value.
 const ORDERS: Record<SortOrder, (a: Event, b: Event) => number> = {
   soonest: soonestFirst,
   latest: (a, b) => (b.time ?? -Infinity) - (a.time ?? -Infinity) || byId(a, b),
-  seats: (a, b) => (b.availability ?? -Infinity) - (a.availability ?? -Infinity) || byId(a, b),
+  seats: (a, b) => bookableSeats(b) - bookableSeats(a) || soonestFirst(a, b),
 };
 
 /** A sorted copy of `events`. Equal values keep a fixed order by id. */

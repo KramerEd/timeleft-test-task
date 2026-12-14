@@ -137,3 +137,9 @@ Pass `--device <UDID>` when more than one simulator is booted.
 - No saved test taps two actions in one empty state (search and filters both active). Jest covers that rule in `domain/emptyState.test.ts`.
 - The empty state sits at the top of the list, not in the centre. On iOS the keyboard covered a centred "Clear search".
 - Like `qa-events-empty-refresh`, the test gates on Status "Live" having 0 Events in the Feed.
+
+## 14. Verified in #58
+
+- `qa-events-location` gates on three Feed records: `evt_530` (a Zone and no City), `evt_280` (a City and no Zone name) and `evt_1147` (neither).
+- A simulator booted for the first time asks "Open in timeleft-test-task?" on the first `open-url`. Tap "Open" once by hand; the test does not answer it.
+- A new simulator takes the keyboards of the Mac. With a non-Latin keyboard first, `type:` writes other letters and the search finds nothing. Put an English keyboard first in the simulator settings.
