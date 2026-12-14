@@ -19,6 +19,7 @@ npx expo lint               # lint
 npx tsc --noEmit            # typecheck
 npx expo-doctor             # diagnose dependency and config issues
 npx expo install --fix      # fix incompatible package versions
+node --test scripts/*.test.mjs  # test the repository scripts (plain Node, no Jest)
 ```
 
 Run lint and typecheck before declaring any task done.
@@ -66,4 +67,8 @@ Every change reaches `main` through a pull request. Never push to `main`.
 - End the body with `Closes #<issue>`. This attaches the issue to the pull request and closes it on merge.
 - Title: the subject of the commit.
 - Evidence for a UI change: a screenshot from the simulator, plus the Jest and Argent results.
+- Before you open the pull request, run `node scripts/export-ai-history.mjs`. Commit `ai-history/` in the same commit as the change; it is part of the change. The brief makes the AI history a deliverable.
+- If the export fails, stop and tell the owner. It found private data, or the private pattern list is missing. Never copy a transcript by hand.
+- After the three sections of the skill, add a section **AI history**. Give the session id, one line on what the human decided, one line on what the agent did, and a link to `ai-history/<session>.md`.
+- The export misses the messages that follow it. The next pull request exports them.
 - Do not merge your own pull request. The owner merges it, with a merge commit. Never squash or rebase a merge.
