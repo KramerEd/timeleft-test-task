@@ -1,11 +1,11 @@
-import { useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { Text } from '@/components/Text';
 import { TextButton } from '@/components/TextButton';
 import { pressed, radius, space, useColors } from '@/constants/theme';
 import type { Event } from '@/domain/events';
-import { activeCount, cityOptions, NO_FILTERS, typeOptions, type Filters, type SortOrder } from '@/domain/filters';
+import { cityOptions, NO_FILTERS, typeOptions, type Filters, type SortOrder } from '@/domain/filters';
 
 const SORTS: [SortOrder, string][] = [
   ['soonest', 'Soonest'],
@@ -18,25 +18,16 @@ type Props = {
   events: Event[];
   value: Filters;
   onChange: (filters: Filters) => void;
+  open: boolean;
+  onClose: () => void;
 };
 
-/** The Filters button and the sheet it opens. A tap on an option applies at once. */
-export function FilterSheet({ events, value, onChange }: Props) {
-  const [open, setOpen] = useState(false);
-  const count = activeCount(value);
-  const close = () => setOpen(false);
+/** The filter sheet. A tap on an option applies at once. */
+export function FilterSheet({ events, value, onChange, open, onClose: close }: Props) {
   const colors = useColors();
 
   return (
     <>
-      <Pressable
-        testID="filters-button"
-        accessibilityRole="button"
-        accessibilityLabel={`Filters, ${count} active`}
-        onPress={() => setOpen(true)}
-        style={(state) => [styles.button, { borderColor: colors.hairline }, state.pressed && pressed]}>
-        <Text>{count ? `Filters (${count})` : 'Filters'}</Text>
-      </Pressable>
       <Modal visible={open} transparent animationType="slide" onRequestClose={close}>
         <View style={[styles.backdrop, { backgroundColor: colors.scrim }]}>
           <View testID="filters-sheet" style={[styles.sheet, { backgroundColor: colors.ground }]}>
@@ -119,15 +110,6 @@ function Option(props: { id: string; label: string; selected: boolean; onPress: 
 }
 
 const styles = StyleSheet.create({
-  button: {
-    alignSelf: 'flex-start',
-    marginHorizontal: space.sm,
-    marginBottom: space.sm,
-    paddingHorizontal: space.md,
-    paddingVertical: 6,
-    borderRadius: radius.sm,
-    borderWidth: 1,
-  },
   backdrop: { flex: 1, justifyContent: 'flex-end' },
   sheet: { maxHeight: '80%', padding: space.lg, paddingBottom: space.xxl, borderTopLeftRadius: radius.md, borderTopRightRadius: radius.md },
   header: { flexDirection: 'row', justifyContent: 'space-between' },

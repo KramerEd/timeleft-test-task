@@ -17,9 +17,9 @@ export function emptyState(
   const hasFilters = activeCount(filters) > 0;
   const causes = [word && `"${word}"`, hasFilters && 'the filters'].filter(Boolean).join(' and ');
   const match = causes && ` match ${causes}`;
-  if (narrowedCount > 0) return { text: `No ${selected} Events${match}.`, actions: ['show-all'] };
+  if (narrowedCount > 0) return { text: `No ${selected} events${match}.`, actions: ['show-all'] };
   const actions: EmptyAction[] = [];
   if (word) actions.push('clear-search');
   if (hasFilters) actions.push('clear-filters');
-  return { text: `No Events${match}.`, actions };
+  return { text: `No events${match}.`, actions };
 }

@@ -1,7 +1,7 @@
+import { SymbolView } from 'expo-symbols';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
-import { Text } from '@/components/Text';
-import { radius, space, type, useColors } from '@/constants/theme';
+import { pressed, radius, space, target, type, useColors } from '@/constants/theme';
 
 type Props = {
   value: string;
@@ -12,12 +12,14 @@ type Props = {
 export function SearchField({ value, onChange }: Props) {
   const colors = useColors();
   return (
-    <View style={[styles.row, { backgroundColor: colors.field }]}>
+    <View style={[styles.field, { backgroundColor: colors.field }]}>
+      <SymbolView name={{ ios: 'magnifyingglass', android: 'search', web: 'search' }} tintColor={colors.secondary} size={18} />
       <TextInput
         testID="search-input"
-        accessibilityLabel="Search Events"
+        accessibilityLabel="Search events"
         placeholder="Search by type, zone or city"
         placeholderTextColor={colors.secondary}
+        selectionColor={colors.ink}
         value={value}
         onChangeText={onChange}
         autoCapitalize="none"
@@ -30,10 +32,9 @@ export function SearchField({ value, onChange }: Props) {
           testID="search-clear"
           accessibilityRole="button"
           accessibilityLabel="Clear search"
-          hitSlop={8}
           onPress={() => onChange('')}
-          style={styles.clear}>
-          <Text tone="secondary">Clear</Text>
+          style={(state) => [styles.clear, state.pressed && pressed]}>
+          <SymbolView name={{ ios: 'xmark.circle.fill', android: 'cancel', web: 'cancel' }} tintColor={colors.secondary} size={18} />
         </Pressable>
       )}
     </View>
@@ -41,13 +42,16 @@ export function SearchField({ value, onChange }: Props) {
 }
 
 const styles = StyleSheet.create({
-  row: {
+  field: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginHorizontal: space.sm,
+    minHeight: target,
+    marginHorizontal: space.lg,
     marginTop: space.sm,
+    paddingLeft: space.md,
     borderRadius: radius.md,
   },
-  input: { flex: 1, paddingHorizontal: space.md, paddingVertical: 10, fontSize: type.body.fontSize },
-  clear: { paddingHorizontal: space.md, paddingVertical: 10 },
+  input: { flex: 1, alignSelf: 'stretch', paddingHorizontal: space.sm, paddingVertical: space.sm, fontSize: type.body.fontSize },
+  // The whole right end of the field is the target.
+  clear: { width: target, alignSelf: 'stretch', alignItems: 'center', justifyContent: 'center' },
 });

@@ -12,7 +12,7 @@ steps:
   - type: { into: { id: search-input }, text: qqqq, submit: false }
   - await: { visible: { id: events-empty-clear-search } }
   - await: { hidden: { id: event-card-evt_777 } }
-  - assert: { visible: { text: 'No Events match "qqqq".' } }
+  - assert: { visible: { text: 'No events match "qqqq".' } }
   - echo: 'Tap "Clear search" in the empty state: the query is gone and "All" stays selected, so event-card-evt_777 is back and the action leaves'
   - tap: { id: events-empty-clear-search }
   - await: { visible: { id: event-card-evt_777 } }
@@ -20,7 +20,7 @@ steps:
   - echo: 'Tap the chip "Live": it has 0 Events, so the empty state names the Status, offers "Show all" and the Paris Event leaves the list'
   - tap: { id: status-chip-live }
   - await: { visible: { id: events-empty-show-all } }
-  - assert: { visible: { text: No live Events. } }
+  - assert: { visible: { text: No live events. } }
   - assert: { hidden: { id: event-card-evt_777 } }
   - echo: 'Tap "Show all" in the empty state: "All" is selected, so event-card-evt_777 is back and the action leaves'
   - tap: { id: events-empty-show-all }
