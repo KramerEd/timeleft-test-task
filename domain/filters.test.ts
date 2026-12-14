@@ -53,9 +53,9 @@ describe('sorted', () => {
     expect(ids(sorted(events, 'latest'))).toEqual(['evt_1000', 'evt_786', 'evt_1', 'evt_13', 'evt_536', 'evt_777', 'evt_55']);
   });
 
-  test('"Most seats left" puts the highest Availability first, unknown Availability last, and equal values by id', () => {
-    // evt_1 and evt_1000 both have 6 seats left.
-    expect(ids(sorted(events, 'seats'))).toEqual(['evt_55', 'evt_786', 'evt_1', 'evt_1000', 'evt_536', 'evt_777', 'evt_13']);
+  test('"Most seats left" puts the highest Availability first, then unknown Availability, then past Events', () => {
+    // evt_1 and evt_1000 both have 6 seats left: the sooner one first. The two past Events go last, soonest first.
+    expect(ids(sorted(events, 'seats'))).toEqual(['evt_55', 'evt_786', 'evt_1', 'evt_1000', 'evt_13', 'evt_777', 'evt_536']);
   });
 
   test('a filter and a sort order work together', () => {
@@ -86,4 +86,50 @@ test('activeCount counts the Event type and the City, not the sort order', () =>
   expect(activeCount(NO_FILTERS)).toBe(0);
   expect(activeCount({ type: 'run', city: 10, sort: 'latest' })).toBe(2);
   expect(activeCount({ ...NO_FILTERS, sort: 'seats' })).toBe(0);
+});
+
+describe('"Most seats left" ranks the seats a user can book', () => {
+  // Made-up records: one per case of the rule.
+  const zone = { id: 5, name: 'Le Marais', city: paris };
+  const record = (id: string, status: string | null, booked: number | null, capacity: number | null, date: string | null = '2027-06-01T19:00:00Z') => ({ id, type: 'dinner', date, zone, booked, capacity, status });
+  const mixed = normalise(
+    [
+      record('evt_x_past_60', 'past', 0, 60, '2025-09-16T09:00:00Z'),
+      record('evt_x_cancelled_50', 'cancelled', 0, 50),
+      record('evt_x_full', 'upcoming', 20, 20),
+      record('evt_x_overbooked', 'upcoming', 16, 12),
+      record('evt_x_no_booked', 'upcoming', null, 20),
+      record('evt_x_capacity_0', 'upcoming', 0, 0),
+      record('evt_x_open_2', 'upcoming', 6, 8),
+      record('evt_x_live_5', 'live', 5, 10),
+      record('evt_x_open_5_later', 'upcoming', 5, 10, '2027-06-02T19:00:00Z'),
+      record('evt_x_open_5_tba', 'upcoming', 5, 10, null),
+      record('evt_x_open_9', null, 1, 10),
+    ],
+    NOW,
+  );
+
+  test('open Events with seats lead, then Full, then unknown Availability, then past and cancelled', () => {
+    expect(ids(sorted(mixed, 'seats'))).toEqual([
+      'evt_x_open_9',
+      // 5 seats three times: soonest first, no Event time last.
+      'evt_x_live_5',
+      'evt_x_open_5_later',
+      'evt_x_open_5_tba',
+      'evt_x_open_2',
+      // Full: Booked equal to Capacity, and Booked above Capacity. Same Event time, so by id.
+      'evt_x_full',
+      'evt_x_overbooked',
+      // Unknown Availability: Capacity 0, and no Booked.
+      'evt_x_capacity_0',
+      'evt_x_no_booked',
+      // Nobody can book these, whatever their seat numbers say.
+      'evt_x_past_60',
+      'evt_x_cancelled_50',
+    ]);
+  });
+
+  test('the order does not depend on the order of the Feed', () => {
+    expect(ids(sorted([...mixed].reverse(), 'seats'))).toEqual(ids(sorted(mixed, 'seats')));
+  });
 });
