@@ -9,7 +9,7 @@ import { formatEventTime } from '@/domain/eventTime';
 export function EventDetails({ event }: { event: Event }) {
   // The Status has its own line here, so the seats line does not repeat "Past" or "Cancelled".
   const seats = event.status === 'past' || event.status === 'cancelled' ? null : availabilityLabel(event);
-  const availability = [bookedLabel(event), seats].filter(Boolean).join(' · ');
+  const booked = bookedLabel(event);
   return (
     <>
       <Text testID="event-type" style={styles.type}>
@@ -25,7 +25,8 @@ export function EventDetails({ event }: { event: Event }) {
         {event.status}
       </Text>
       <AvailabilityBar event={event} testID="event-bar" />
-      {availability !== '' && <Text testID="event-availability">{availability}</Text>}
+      {booked && <Text testID="event-booked">{booked}</Text>}
+      {seats && <Text testID="event-availability">{seats}</Text>}
     </>
   );
 }
