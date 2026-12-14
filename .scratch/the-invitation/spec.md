@@ -4,7 +4,7 @@
 
 Terms in capitals come from `GLOSSARY.md`. Product facts come from `PRODUCT.md`. Test rules come from `.argent/README.md`. Read all three before any ticket.
 
-The owner chose this direction on 2026-12-14 from three sketches. The chosen sketch is `sketch-events-screen.html` in this folder. It fixes the arrangement, palette, type and density of the Events screen in the light appearance. Everything the sketch does not show follows this spec.
+The owner chose this direction on 2026-12-14 from three sketches. The chosen sketch is `sketch-events-screen.html` in this folder. It fixes the arrangement, palette, type and density of the Events screen in the light appearance. One point of the sketch is superseded: the owner moved the Filters button out of the search row on 2026-12-14 (see Events screen). Everything the sketch does not show follows this spec.
 
 ## Problem Statement
 
@@ -41,7 +41,7 @@ Every Event reads as an invitation: what, where, when, and how many seats are ta
 9. As a user, I want the year hidden for Events in the current year, so that dates are short.
 10. As a user, I want Events with no Event time in their own last section, so that they do not break the days.
 11. As a user, I want the list without a tab bar, so that more Events fit on the screen.
-12. As a user, I want search and Filters on one row, so that the list starts higher.
+12. As a user, I want the Filters button floating at the bottom right, so that I can reach it with my thumb.
 13. As a user, I want to see how many filters are active on the Filters button, so that I know why the list is short.
 14. As a user, I want the Summary as a quiet row of five Statuses with counts, so that it informs without shouting.
 15. As a user, I want the selected Status marked by an underline and weight, so that I can see it without relying on colour.
@@ -93,8 +93,11 @@ Every Event reads as an invitation: what, where, when, and how many seats are ta
 
 ### Events screen
 
-- Order from the top: title, one row with the search field and the Filters button, the Summary row, the list.
-- The Filters button is a 44-point round button. It shows the count of active filters as a badge. Its accessibility label stays `Filters, N active`.
+- Order from the top: title, the search field at full width, the Summary row, the list. The Filters button floats over the list at the bottom right, above the safe area.
+- On iOS the Filters button is a round native Liquid Glass button, like the separate button beside a native Liquid Glass tab bar. The app has no tab bar, so the button stands alone. Read the Expo SDK 58 docs for the native glass API before coding; do not draw the glass by hand. On an iOS version without Liquid Glass it falls back to a system material.
+- On Android the Filters button is a Material floating action button at the bottom right.
+- On both platforms the button is at least 44 points (48 dp), shows the count of active filters as a badge, and keeps the test ID `filters-button` and the accessibility label `Filters, N active`.
+- The list has a bottom inset, so the button never covers the last row.
 - The Summary row has five equal cells: All, Upcoming, Live, Past, Cancelled. Each cell has the label over the count and no box. The selected cell has a 2-point ink underline and semibold text. A cell with a count of zero uses secondary text and stays tappable.
 - The list groups Events by day when the sort order is soonest or latest. A day is the calendar date of the Event time on the wall clock in its City.
 - A day header reads "Monday 14 December". It adds the year when the year is not the current one. It adds a small "Today" tag when its date equals the date on the device. Headers stick while their day scrolls.

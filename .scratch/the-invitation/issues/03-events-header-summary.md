@@ -1,13 +1,17 @@
 # 03: Events screen header and Summary row
 
-**What to build:** The search field and the Filters button share one row. The Summary becomes a quiet row of five cells. The list starts higher and the controls stop outweighing it.
+**What to build:** The search field takes the full width. The Filters button floats at the bottom right: native Liquid Glass on iOS, a floating action button on Android. The Summary becomes a quiet row of five cells. The list starts higher and the controls stop outweighing it.
 
 **Blocked by:** 01, 02
 
 **Status:** ready-for-agent
 
-- [ ] One row holds the search field (`search-input`, `search-clear`) and the Filters button (`filters-button`).
-- [ ] The Filters button is a round button of at least 44 points (48 dp on Android). It shows the count of active filters as a badge. Its accessibility label stays `Filters, N active`.
+- [ ] The search field (`search-input`, `search-clear`) takes the full width under the title.
+- [ ] The Filters button (`filters-button`) floats over the list at the bottom right, above the safe area. The list has a bottom inset, so the button never covers the last row.
+- [ ] iOS: a round native Liquid Glass button, like the separate button beside a native Liquid Glass tab bar. Read the Expo SDK 58 docs for the native glass API first; do not draw the glass by hand. An iOS version without Liquid Glass gets a system material.
+- [ ] Android: a Material floating action button.
+- [ ] Both: at least 44 points (48 dp), a badge with the count of active filters, the accessibility label `Filters, N active`.
+- [ ] A new library with native code is added with `npx expo install` and the app is rebuilt on both platforms.
 - [ ] The Summary row has five equal cells with ids `status-chip-all`, `-upcoming`, `-live`, `-past`, `-cancelled`. Each has the label over the count and no box.
 - [ ] The selected cell has a 2-point ink underline and semibold text, and reports the selected state.
 - [ ] A cell with a count of zero uses secondary text and stays tappable.
