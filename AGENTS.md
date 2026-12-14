@@ -85,8 +85,11 @@ When a session hands issues to subagents, their pull requests form a **stack**: 
 3. Open the pull request with the blocker's branch as base. Done when `gh pr view --json baseRefName` names that branch.
 4. Start the body with `Stacked on #<pull request>`.
 5. The session that started the subagents writes the summary of all work into the **master pull request**: the one at the bottom of the stack, based on `main`. Add a section **Stack** to its body, after Summary: one line per pull request of the stack, with its number, its issue and what it does. Done when every pull request of the stack has a line.
+6. When the stack is a tree, add an **integration pull request** at its top: one branch that merges every tip of the stack, based on `main`. End its body with one `Closes #<issue>` line per issue of the stack. Done when its branch contains the head commit of every pull request of the stack.
 
-The owner merges the stack bottom-up. After a parent merges, merge `origin/main` into the child and run `gh pr edit --base main`. `Closes #<issue>` fires only on a merge into `main`, so every pull request of the stack must reach `main` itself.
+The owner reviews each issue in its own pull request and merges only the integration pull request, with a merge commit. That one merge brings every commit of the stack to `main` and closes every issue. Afterwards close the other pull requests of the stack with a comment that names the integration pull request; do not merge them.
+
+Without an integration pull request, the owner merges the stack bottom-up. After a parent merges, merge `origin/main` into the child and run `gh pr edit --base main`. `Closes #<issue>` fires only on a merge into `main`, so every pull request of the stack must then reach `main` itself.
 
 ## AI history
 

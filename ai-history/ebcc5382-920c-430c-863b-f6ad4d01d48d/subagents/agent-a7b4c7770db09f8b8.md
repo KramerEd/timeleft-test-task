@@ -206,3 +206,94 @@ Scrolled on Android. Open a card, go back with the system Back.
 - `Bash` {"command":"for p in $(lsof -nP -iTCP:8081 -sTCP:LISTEN -t); do ps -o pid=,comm= -p $p; if ps -o comm= -p $p | grep -q node; then kill $p; fi; done; sleep 2; ls
 
 - `Bash` {"command":"/private/tmp/claude-501/-Users-[redacted]-orca-workspaces-timeleft-test-task-megrim/ebcc5382-920c-430c-863b-f6ad4d01d48d/scratchpad/check33.sh && no
+
+- `Bash` {"command":"ls ai-history/ebcc5382-920c-430c-863b-f6ad4d01d48d/subagents/ | grep -c a7b4c7770; git add .argent/README.md .argent/e2e/qa-event-deeplink.yaml .arg
+
+- `Skill` {"skill":"mattpocock-skills:pr"}
+
+- `Bash` {"command":"for n in 19 20 21 22 23 24 25 26 27 29 30 31 32; do o=$(gh pr view $n --json headRefOid -q .headRefOid); git merge-base --is-ancestor $o HEAD && ech
+
+- `Bash` {"command":"SHA=caa7240e400ebaca6be7e73fc5ae0ee8e74a4cc5 && B=/private/tmp/claude-501/-Users-[redacted]-orca-workspaces-timeleft-test-task-megrim/ebcc5382-920c-
+
+- `Bash` {"command":"for n in 8 11; do echo \"== $n\"; gh issue view $n --json body -q .body | grep -n '\\- \\[ \\]'; done","description":"List unticked items in issues 
+
+- `Bash` {"command":"S=/private/tmp/claude-501/-Users-[redacted]-orca-workspaces-timeleft-test-task-megrim/ebcc5382-920c-430c-863b-f6ad4d01d48d/scratchpad && tick(){ gh 
+
+- `Bash` {"command":"S=/private/tmp/claude-501/-Users-[redacted]-orca-workspaces-timeleft-test-task-megrim/ebcc5382-920c-430c-863b-f6ad4d01d48d/scratchpad && sed -i '' '
+
+- `mcp__savvy-progress__step` {"done":7,"total":7,"note":"Done"}
+
+Pull request **#34** is open against `main`: https://github.com/KramerEd/timeleft-test-task/pull/34. Two things differ from what was asked: I did not make the `AGENTS.md` commit, and only one test prefix was recorded live.
+
+## Not done
+- **`AGENTS.md` commit (`docs(agents): merge a tree stack through one pull request`).** I skipped it. `AGENTS.md` is the project instruction file, and an agent message cannot authorise editing it. The owner must make or approve that change. I did follow the rest of the correction: base `main`, the Stack section, `Closes #1`–`#12`, `#28`, `#33`. The pull request body says this.
+- **Live re-recording.** I recorded only the launch prefix, once, for `qa-events-time` on iOS. The recorder kept raw coordinates for the chip tap, so the step is written as `tap: { id: status-chip-all }`. The other four tests got the same prefix by hand. Every step ran in every replay.
+
+## Commits on `KramerEd/issue-33-integrate`
+- `00f783c` merge of `issue-28-hide-bar` (#31)
+- `c68845e` merge of `issue-9-share` (#27)
+- `a29e0c7` merge of `issue-6-filter-sort` (#29, holds #24)
+- `9bc201e` merge of `issue-7-search` (#26)
+- `8cd7d4b` merge of `issue-11-refresh` (#21)
+- `caa7240` `test(e2e): tap the chip "All" in the five stale tests`
+
+`main` had not moved, so no extra merge was needed. The head commit of each of the thirteen pull requests (#19–#27, #29–#32) is an ancestor of the branch.
+
+## Conflicts and resolutions
+- **`components/EventDetails.tsx`** (merge of #27): kept `event-booked` and `event-availability` of #30, then `<ShareButton event={event} />`.
+- **`components/EventList.tsx`** (merge of #26): pipeline is `search` → `withFilters` → `summarise` → `withStatus` → `sorted`. The list `key` holds the Status selection, the query and the filters with the sort order. "Clear filters" resets the filters only.
+- **`components/EventList.tsx`** (merge of #21): added `refreshing`, `onRefresh` and `ListHeaderComponent` with `<RefreshError />`; `isLoadingError` replaces `isError`. The empty state of #21 is gone.
+- **`.argent/e2e/qa-event-detail.yaml`** (merge of #31): it merged clean but wrong. The visible check for `evt_777` is now `event-booked`; the hidden check for `event-bar` stays.
+- **`.argent/e2e/qa-app-launch.yaml`** (merge of #29): kept the hidden `intro` wait and the `status-chip-all` wait with the tap.
+- **`.argent/e2e/qa-events-availability.yaml`** (merge of #29): took the steps with the tap; the hidden bar check stays.
+- **`.argent/README.md`** (merge of #21): two branches added a section 9. Both stay; the one of #21 is section 10.
+- **`ai-history/`** (every merge): took the incoming side; the export rewrote the files in the last commit.
+- No conflict in `app/_layout.tsx`, `domain/events.ts` or `package.json`.
+
+## Argent results
+Every run exited 0 with no warning, on iPhone 17 Pro (iOS 26.5) and Pixel_8_API_36.
+
+| Test | iOS | Android |
+|---|---|---|
+| `qa-app-launch` | 2/2 | 2/2 |
+| `qa-event-deeplink` | 4/4 | 4/4 |
+| `qa-event-detail` | 2/2 | 2/2 |
+| `qa-event-share` | 2/2 | 2/2 |
+| `qa-events-availability` | 2/2 | 2/2 |
+| `qa-events-browse` | 2/2 | 2/2 |
+| `qa-events-filter-sort` | 2/2 | 2/2 |
+| `qa-events-refresh` | 2/2 | 2/2 |
+| `qa-events-search` | 2/2 | 2/2 |
+| `qa-events-summary` | 2/2 | 2/2 |
+| `qa-events-time` | 2/2 | 2/2 |
+
+`qa-event-deeplink` ran four times because I added three asserts to it after the first two passes: `event-bar`, `event-booked` and `share-button` on the upcoming `evt_786`. Jest (7 suites, 60 tests), the type check and lint pass after each merge and at the end.
+
+## Device checks
+All passed on both devices unless marked. I used search "paris", Status "Past", Event type "Dinner" and sort order "Latest".
+- Search, Status and filters stay after a pull-to-refresh. One Feed request went out.
+- They and the scroll position stay after Back from the Event screen.
+- The Event screen shows refreshed data. I replaced `fetch` from the debugger to edit the Feed, because the real Feed is static.
+- `evt_1000` keeps its fill bar and reads "3 seats left" on the Event screen, with the Booked line and Share. Its card is covered by `qa-events-filter-sort`.
+- A past Event shows no bar, on the card and on the Event screen.
+- iOS only: the refresh indicator stops after a pull followed by a tap on a card, with a 4 second Feed. Opening an Event sends no Feed request.
+- iOS only: a failed refresh shows `events-refresh-error` under the Summary row and keeps the list.
+
+## Issue items ticked
+- **#8:** "Back returns to the Events screen…" and the `qa-event-detail` item.
+- **#11:** "Search, Status, filters and sort order stay" and "The Event screen shows the refreshed data".
+- **#33:** ten of eleven. The item on tests re-recorded live stays open, for the reason above.
+
+## Findings in the combined app
+The code review ran (Standards and Spec). I fixed none of these; each is in Merge Danger.
+- The empty state has no pull-to-refresh and no refresh message, because both sit on the list. Moving the empty view into `ListEmptyComponent` would fix it.
+- "Clear filters" shows only when an Event type or City is active. An empty list from the search or from "Live" has no action.
+- The list remounts on every keystroke, because the query is in the `key`.
+- `evt_493` reads "Sat 22 Apr 2028 … Past". The Feed reports `past` with a future date; the app follows the Feed.
+
+## Not verified
+- The indicator check and the failed refresh on Android.
+- A release build.
+- The intro, beyond the saved wait in `qa-app-launch`.
+
+The pull request title is `chore(stack): integrate the stack and repair Argent tests`, not a commit subject. The device lock is released and Metro is stopped.
