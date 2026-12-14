@@ -232,3 +232,10 @@ The owner asked for a second read of the test brief and for restraint. The brief
 ### Base of the stack
 
 - The stack sits on pull request #40 (this spec) and on the correctness stack #62 to #70, merged into its first branch. The location and Status rules of that stack are the ones the invitation sentence reads.
+
+## Revision 2 (2026-12-14, owner)
+
+- The tab bar goes. The app has one destination, so a tab bar with one tab is navigation with nothing to navigate. This replaces "The native tab bar with one tab" under "What stays" in Revision 1, and ticket #43.
+- The Events screen is the first screen of the root stack. The Event screen and the filter sheet stay as they are.
+- The Filters button stays at the bottom right, above the bottom safe area.
+- The brief starts from the tabs template; the README says why the tabs left.
