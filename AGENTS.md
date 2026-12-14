@@ -10,6 +10,8 @@ Expo ships breaking changes every SDK release. APIs you remember are likely rena
 
 ## Commands
 
+Use Node 24 or later (`.nvmrc`). `scripts/export-ai-history.mjs` needs `RegExp.escape`, which Node 22 does not have.
+
 Use `bunx` instead of `npx` if the project uses bun (`bun.lock` present).
 
 ```bash
@@ -18,7 +20,7 @@ npx expo run:ios            # build the native app, install it on the simulator,
 npx expo run:android        # the same for the Android emulator
 npx expo start              # start Metro only, for an app that is already installed
 npm test                    # Jest
-npx expo lint               # lint
+npm run lint                # lint, zero warnings allowed
 npx tsc --noEmit            # typecheck
 npx expo-doctor             # diagnose dependency and config issues
 npx expo install --fix      # fix incompatible package versions
@@ -35,7 +37,7 @@ Run lint, typecheck and `npm test` before declaring any task done.
 
 ## Building
 
-The app is a native build made with Expo CNG. It does not run in Expo Go, and it does not use EAS.
+The app is a native build made with Expo CNG. Expo Go is not a supported environment, and the app does not use EAS.
 
 - `npx expo run:ios` and `npx expo run:android` generate the `ios` and `android` folders, build the app and install it. Run one again after you add a library with native code or change `app.json`.
 - The iOS bundle identifier and the Android package are one id: `com.kramered.timeleft`. The scheme is `timeleft`.
@@ -74,6 +76,7 @@ Every change reaches `main` through a pull request. Never push to `main`.
 - Evidence for a UI change: a screenshot from the simulator, plus the Jest and Argent results.
 - Export the AI history into the pull request: see "AI history" below.
 - Work handed to subagents ships as a stack: see "Stacked pull requests" below.
+- CI must be green before you ask for review.
 - Do not merge your own pull request. The owner merges it, with a merge commit. Never squash or rebase a merge.
 
 ## Stacked pull requests
