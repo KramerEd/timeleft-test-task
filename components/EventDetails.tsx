@@ -5,6 +5,7 @@ import { ShareButton } from '@/components/ShareButton';
 import { Text } from '@/components/Themed';
 import { availabilityLabel, bookedLabel, type Event } from '@/domain/events';
 import { formatEventTime } from '@/domain/eventTime';
+import { locationLabel } from '@/domain/location';
 
 /** Everything the app knows about one Event. The placeholders are those of the Event card. */
 export function EventDetails({ event }: { event: Event }) {
@@ -16,11 +17,7 @@ export function EventDetails({ event }: { event: Event }) {
       <Text testID="event-type" style={styles.type}>
         {event.type}
       </Text>
-      <Text testID="event-location">
-        {event.zone && event.city
-          ? [event.zone, event.city, event.country].filter(Boolean).join(', ')
-          : 'Location TBA'}
-      </Text>
+      <Text testID="event-location">{locationLabel(event.zone, event.city, event.country)}</Text>
       <Text testID="event-date">{formatEventTime(event.time)}</Text>
       <Text testID="event-status" style={styles.status}>
         {event.status}
