@@ -46,13 +46,24 @@ The reviewer reads `git log` as the story of the work. Follow these rules for ev
 
 - Tickets are GitHub issues: `gh issue list --label ready-for-agent`. Take an issue only when every issue in its "Blocked by" list is closed.
 - The files under `.scratch/<feature>/issues/` are the frozen plan. Do not update them; tick the checklist in the issue.
-- Commit one issue at a time. One issue, one commit.
+- Work on one issue at a time, on its own branch from `main`. One issue, one commit, one pull request.
 - Before you commit, run the type check and the tests. Commit only if both pass.
 - Put tests in the same commit as the code they cover.
 - Subject: `type(scope): imperative summary`, at most 60 characters. Types: `feat`, `fix`, `test`, `docs`, `chore`, `refactor`.
-- Body: say why, not what. Name the issue (`#6`) and the requirement or data fact behind the change. Close the issue when its commit is pushed.
+- Body: say why, not what. Name the issue (`#6`) and the requirement or data fact behind the change.
 - Commit a decision (spec, ADR) before the code that depends on it.
 - Never squash, amend a pushed commit, rebase, or change commit dates.
 - Never bundle unrelated changes. If you find a bug in earlier work, make a separate `fix:` commit.
 - Stage files by name. Never use `git add -A` or `git add .`.
 - Keep the `Co-Authored-By` trailer for AI-written commits.
+
+## Pull requests
+
+Every change reaches `main` through a pull request. Never push to `main`.
+
+- Open one pull request per issue. A change with no issue (docs, tooling) still needs a pull request.
+- Write the body with the `mattpocock-skills:pr` skill. It has three sections: Summary (a diagram, diff sketch or tree), Evidence (before and after), Merge Danger (door and blast radius).
+- End the body with `Closes #<issue>`. This attaches the issue to the pull request and closes it on merge.
+- Title: the subject of the commit.
+- Evidence for a UI change: a screenshot from the simulator, plus the Jest and Argent results.
+- Do not merge your own pull request. The owner merges it, with a merge commit. Never squash or rebase a merge.
