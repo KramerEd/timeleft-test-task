@@ -1,6 +1,6 @@
-import { SymbolView } from 'expo-symbols';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { Icon } from '@/components/Icon';
 import { Text } from '@/components/Text';
 import { figures, pressed, space, useColors } from '@/constants/theme';
 
@@ -23,11 +23,7 @@ export function FiltersButton({ count, bottom, onPress }: { count: number; botto
         { backgroundColor: colors.ink, bottom },
         state.pressed && pressed,
       ]}>
-      <SymbolView
-        name={{ ios: 'line.3.horizontal.decrease', android: 'filter_list', web: 'filter_list' }}
-        tintColor={colors.ground}
-        size={24}
-      />
+      <Icon name={{ ios: 'line.3.horizontal.decrease', android: 'filter_list', web: 'filter_list' }} color={colors.ground} size={24} />
       {count > 0 && (
         <View style={[styles.badge, { backgroundColor: colors.ground, borderColor: colors.ink }]}>
           <Text variant="label" maxFontSizeMultiplier={1.3} style={[figures, styles.count]}>

@@ -1,9 +1,9 @@
 import { router } from 'expo-router';
-import { SymbolView } from 'expo-symbols';
 import type { ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Icon } from '@/components/Icon';
 import { Text } from '@/components/Text';
 import { TextButton } from '@/components/TextButton';
 import { useLoadedEvents } from '@/components/useEvents';
@@ -133,7 +133,7 @@ function Row({ id, label, selected, onPress }: Option) {
       onPress={onPress}
       style={(state) => [styles.row, { borderBottomColor: colors.hairline }, state.pressed && pressed]}>
       <Text style={[styles.city, selected && styles.on]}>{label}</Text>
-      {selected && <SymbolView name={{ ios: 'checkmark', android: 'check', web: 'check' }} tintColor={colors.ink} size={18} />}
+      {selected && <Icon name={{ ios: 'checkmark', android: 'check', web: 'check' }} color={colors.ink} size={18} />}
     </Pressable>
   );
 }

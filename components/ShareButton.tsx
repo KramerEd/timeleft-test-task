@@ -1,8 +1,8 @@
 import { createURL } from 'expo-linking';
-import { SymbolView } from 'expo-symbols';
 import { Pressable, Share, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Icon } from '@/components/Icon';
 import { Text } from '@/components/Text';
 import { pressed, radius, space, useColors } from '@/constants/theme';
 import type { Event } from '@/domain/events';
@@ -23,7 +23,7 @@ export function ShareButton({ event }: { event: Event }) {
         // A dismissed sheet resolves; the catch covers a platform that rejects, so no error shows.
         onPress={() => Share.share({ message: shareMessage(event, createURL(`event/${event.id}`)) }).catch(() => {})}
         style={(state) => [styles.button, { backgroundColor: colors.action }, state.pressed && pressed]}>
-        <SymbolView name={{ ios: 'square.and.arrow.up', android: 'share', web: 'share' }} tintColor={colors.onAction} size={18} />
+        <Icon name={{ ios: 'square.and.arrow.up', android: 'share', web: 'share' }} color={colors.onAction} size={18} />
         <Text style={[styles.title, { color: colors.onAction }]}>Share</Text>
       </Pressable>
     </View>

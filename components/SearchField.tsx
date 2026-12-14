@@ -1,6 +1,6 @@
-import { SymbolView } from 'expo-symbols';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
+import { Icon } from '@/components/Icon';
 import { pressed, radius, space, target, type, useColors } from '@/constants/theme';
 
 type Props = {
@@ -13,7 +13,7 @@ export function SearchField({ value, onChange }: Props) {
   const colors = useColors();
   return (
     <View style={[styles.field, { backgroundColor: colors.field }]}>
-      <SymbolView name={{ ios: 'magnifyingglass', android: 'search', web: 'search' }} tintColor={colors.secondary} size={18} />
+      <Icon name={{ ios: 'magnifyingglass', android: 'search', web: 'search' }} color={colors.secondary} size={18} />
       <TextInput
         testID="search-input"
         accessibilityLabel="Search events"
@@ -34,7 +34,7 @@ export function SearchField({ value, onChange }: Props) {
           accessibilityLabel="Clear search"
           onPress={() => onChange('')}
           style={(state) => [styles.clear, state.pressed && pressed]}>
-          <SymbolView name={{ ios: 'xmark.circle.fill', android: 'cancel', web: 'cancel' }} tintColor={colors.secondary} size={18} />
+          <Icon name={{ ios: 'xmark.circle.fill', android: 'cancel', web: 'cancel' }} color={colors.secondary} size={18} />
         </Pressable>
       )}
     </View>
