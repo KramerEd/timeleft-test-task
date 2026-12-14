@@ -3,7 +3,8 @@ import { View } from 'react-native';
 
 export default function EventsScreen() {
   return (
-    <View testID="events-screen" style={{ flex: 1 }}>
+    // Not collapsable: iOS looks for the list through this view, to scroll it up on a tab tap.
+    <View testID="events-screen" collapsable={false} style={{ flex: 1 }}>
       <EventList />
     </View>
   );

@@ -1,6 +1,8 @@
 import { FlashList, type FlashListRef } from '@shopify/flash-list';
+import { useNavigation } from 'expo-router';
+import { useHeaderHeight } from 'expo-router/react-navigation';
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Platform, StyleSheet, View } from 'react-native';
 
 import { EventCard } from '@/components/EventCard';
 import { FilterSheet } from '@/components/FilterSheet';
@@ -24,10 +26,22 @@ export function EventList() {
   const list = useRef<FlashListRef<Event>>(null);
   const colors = useColors();
 
+  // On iOS the list lies under the native header, so the blur of the header has content to work on.
+  // The room for the header is padding, not an inset: the top of the list stays at 0, where FlashList scrolls to.
+  const header = useHeaderHeight();
+  const under = Platform.OS === 'ios' ? header : 0;
+
   // A new selection, search, filter or sort order starts at the top. A scroll, not a `key`: a key rebuilds every card on each keystroke (#37).
   useEffect(() => {
     list.current?.scrollToTop();
   }, [selected, query, filters]);
+
+  // A tap on the tab returns the list to the top. iOS does it in the native tab bar; Android gets the event here.
+  const navigation = useNavigation();
+  useEffect(() => {
+    if (Platform.OS === 'ios') return;
+    return navigation.getParent()?.addListener('tabPress' as never, () => list.current?.scrollToTop({ animated: true }));
+  }, [navigation]);
 
   if (isPending) {
     return (
@@ -55,38 +69,43 @@ export function EventList() {
     'show-all': () => setSelected('all'),
   };
   return (
-    <>
-      <SearchField value={query} onChange={setQuery} />
-      <StatusChips summary={summarise(narrowed)} selected={selected} onSelect={setSelected} />
-      <FilterSheet events={data} value={filters} onChange={setFilters} />
-      <FlashList
-        ref={list}
-        // By default FlashList holds the visible card in place when the data changes, so "All" would open in the middle of the list.
-        maintainVisibleContentPosition={{ disabled: true }}
-        data={shown}
-        refreshing={isRefetching}
-        onRefresh={() => refetch()}
-        ListHeaderComponent={isRefetchError ? <RefreshError /> : null}
-        // The empty state lives in the list, so a pull and the refresh message still work with no Events.
-        ListEmptyComponent={
-          <View testID="events-empty" style={styles.empty}>
-            <Text style={styles.cause}>{empty.text}</Text>
-            {empty.actions.map((action) => (
-              <TextButton key={action} {...EMPTY_ACTIONS[action]} onPress={act[action]} />
-            ))}
-          </View>
-        }
-        // Lets the empty state fill the list, so a pull works on the whole area.
-        contentContainerStyle={styles.content}
-        // Android fades the scroll indicator after the first layout; an Argent idle wait reads the fade as a loading screen.
-        persistentScrollbar
-        // A drag hides the keyboard, so it does not cover the cards.
-        keyboardDismissMode="on-drag"
-        keyboardShouldPersistTaps="handled"
-        keyExtractor={(event) => event.id}
-        renderItem={({ item }) => <EventCard event={item} />}
-      />
-    </>
+    <FlashList
+      ref={list}
+      contentInsetAdjustmentBehavior="never"
+      scrollIndicatorInsets={{ top: under }}
+      progressViewOffset={under}
+      // By default FlashList holds the visible card in place when the data changes, so "All" would open in the middle of the list.
+      maintainVisibleContentPosition={{ disabled: true }}
+      data={shown}
+      refreshing={isRefetching}
+      onRefresh={() => refetch()}
+      ListHeaderComponent={
+        <>
+          <SearchField value={query} onChange={setQuery} />
+          <StatusChips summary={summarise(narrowed)} selected={selected} onSelect={setSelected} />
+          <FilterSheet events={data} value={filters} onChange={setFilters} />
+          {isRefetchError && <RefreshError />}
+        </>
+      }
+      // The empty state lives in the list, so a pull and the refresh message still work with no Events.
+      ListEmptyComponent={
+        <View testID="events-empty" style={styles.empty}>
+          <Text style={styles.cause}>{empty.text}</Text>
+          {empty.actions.map((action) => (
+            <TextButton key={action} {...EMPTY_ACTIONS[action]} onPress={act[action]} />
+          ))}
+        </View>
+      }
+      // Lets the empty state fill the list, so a pull works on the whole area.
+      contentContainerStyle={[styles.content, { paddingTop: under }]}
+      // Android fades the scroll indicator after the first layout; an Argent idle wait reads the fade as a loading screen.
+      persistentScrollbar
+      // A drag hides the keyboard, so it does not cover the cards.
+      keyboardDismissMode="on-drag"
+      keyboardShouldPersistTaps="handled"
+      keyExtractor={(event) => event.id}
+      renderItem={({ item }) => <EventCard event={item} />}
+    />
   );
 }
 

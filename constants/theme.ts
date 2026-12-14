@@ -34,8 +34,9 @@ export const palette = {
 
 export type Colors = (typeof palette)['light'];
 
-// The platform serif: New York on iOS, Noto Serif on Android. No font file ships with the app.
-const serif = Platform.select({ ios: 'ui-serif', default: 'serif' });
+// A serif of the platform: Georgia on iOS, Noto Serif on Android. No font file ships with the app.
+// Not `ui-serif`: the native header of iOS takes a font by name only, and the title must match the rows.
+const serif = Platform.select({ ios: 'Georgia', default: 'serif' });
 
 /** Type styles. Sizes are at the default text size; every Text follows the system setting. */
 export const type = {

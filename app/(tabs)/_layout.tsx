@@ -1,32 +1,16 @@
-import { SymbolView } from 'expo-symbols';
-import { Tabs } from 'expo-router';
+import { NativeTabs } from 'expo-router/native-tabs';
 
-import { type, useColors } from '@/constants/theme';
+import { useColors } from '@/constants/theme';
 
+/** The platform's own tab bar, with one tab: Liquid Glass on iOS 26, a Material navigation bar on Android. */
 export default function TabLayout() {
   const colors = useColors();
-
   return (
-    <Tabs
-      screenOptions={{
-        tabBarActiveTintColor: colors.ink,
-        tabBarInactiveTintColor: colors.secondary,
-        headerTitleStyle: type.heading,
-        headerShadowVisible: false,
-      }}>
-      <Tabs.Screen
-        name="index"
-        options={{
-          title: 'Events',
-          tabBarIcon: ({ color }) => (
-            <SymbolView
-              name={{ ios: 'calendar', android: 'event', web: 'event' }}
-              tintColor={color}
-              size={28}
-            />
-          ),
-        }}
-      />
-    </Tabs>
+    <NativeTabs tintColor={colors.ink} backgroundColor={colors.ground} indicatorColor={colors.hairline} rippleColor={colors.hairline}>
+      <NativeTabs.Trigger name="(events)">
+        <NativeTabs.Trigger.Icon sf={{ default: 'house', selected: 'house.fill' }} md="home" />
+        <NativeTabs.Trigger.Label>Events</NativeTabs.Trigger.Label>
+      </NativeTabs.Trigger>
+    </NativeTabs>
   );
 }
