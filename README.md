@@ -34,7 +34,7 @@ Checks:
 npm test            # Jest, 68 tests
 npx tsc --noEmit    # type check
 npx expo lint       # lint
-node --test scripts/*.test.mjs   # the AI history export script
+node --test scripts/*.test.mjs   # the AI history scripts, and a check of ai-history/
 ```
 
 The Argent e2e tests need a booted device, a running Metro and Argent 0.38.0 or later. The rules are in [`.argent/README.md`](.argent/README.md).
@@ -156,6 +156,6 @@ Also:
 
 ## AI history
 
-The complete conversation history is in [`ai-history/`](ai-history/): each session as raw `.jsonl` and as readable `.md`. [`ai-history/README.md`](ai-history/README.md) lists what the export removed and why.
+The conversation history is in [`ai-history/`](ai-history/): each session as `.jsonl` and as readable `.md`. It is a cleaned export of the original transcripts: [`ai-history/README.md`](ai-history/README.md) lists what the export removed and why, and its limits. `node scripts/verify-ai-history.mjs` checks the folder.
 
-The work was done with Claude Code. I wrote the spec with the agent first, cut it into GitHub issues, and gave each issue to an agent on its own branch. Each issue is one commit and one pull request, so `git log` and the closed pull requests show the work in order. The rules the agents followed are in [`AGENTS.md`](AGENTS.md).
+The work was done with Claude Code. Codex gave an independent review and helped to prepare the submission. I wrote the spec with the agent first, cut it into GitHub issues, and gave each issue to an agent on its own branch. Each issue is one commit and one pull request, so `git log` and the closed pull requests show the work in order. The rules the agents followed are in [`AGENTS.md`](AGENTS.md).
