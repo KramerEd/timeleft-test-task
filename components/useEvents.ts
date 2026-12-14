@@ -1,0 +1,30 @@
+import { useQuery } from '@tanstack/react-query';
+
+import { normalise, soonestFirst, type Event } from '@/domain/events';
+
+const FEED_URL = 'https://cdn.timeleft.com/frontend-tech-test/mobile-events.json';
+
+async function fetchEvents(): Promise<Event[]> {
+  const response = await fetch(FEED_URL);
+  if (!response.ok) throw new Error(`The Feed answered ${response.status}`);
+  const feed = await response.json();
+  if (!Array.isArray(feed)) throw new Error('The Feed is not a list');
+  return normalise(feed, Date.now()).sort(soonestFirst);
+}
+
+const eventsQuery = { queryKey: ['events'], queryFn: fetchEvents };
+
+/** All Events of the Feed, soonest first. One cache entry for every screen. */
+export function useEvents() {
+  return useQuery(eventsQuery);
+}
+
+/** One Event, from the cache entry of `useEvents`. `data` is `undefined` for an unknown id. */
+export function useEvent(id: string) {
+  return useQuery({
+    ...eventsQuery,
+    // A loaded Feed stays as it is: opening an Event must not refetch the list behind it.
+    staleTime: Infinity,
+    select: (events) => events.find((event) => event.id === id),
+  });
+}

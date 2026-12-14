@@ -1,0 +1,31 @@
+version: 2
+steps:
+  - echo: 'Start state: the app is installed. Launch it and expect the Events screen with the Summary row, "Upcoming" selected'
+  - launch: com.kramered.timeleft
+  - await: { visible: { id: events-screen }, timeout: 15000 }
+  - await: { visible: { id: status-chip-all }, timeout: 15000 }
+  - await: { idle: true }
+  - echo: 'Tap the chip "All": event-card-evt_777 (past, the earliest Event) is the first card'
+  - tap: { id: status-chip-all }
+  - await: { visible: { id: event-card-evt_777 } }
+  - echo: 'On the Events screen. Tap event-card-evt_777; expect the Event screen with "Paris" in event-location'
+  - tap: { id: event-card-evt_777 }
+  - await: { visible: { id: event-screen } }
+  - await: { idle: true }
+  - assert: { text: { in: { id: event-location }, contains: Paris } }
+  - echo: 'On the Event screen of evt_777 (past). Expect the Status line and the Booked and Capacity line, and no fill bar: event-bar is absent'
+  - assert: { visible: { id: event-status } }
+  - assert: { visible: { id: event-booked } }
+  - assert: { hidden: { id: event-bar } }
+  - echo: 'On the Event screen. Go back (header button on iOS, system Back on Android); expect the Events screen with event-card-evt_777'
+  - when: { platform: ios }
+    steps:
+      - tap: { id: BackButton }
+  - when: { platform: android }
+    steps:
+      - tool: button
+        args: { button: back }
+  - await: { hidden: { id: event-screen } }
+  - await: { visible: { id: events-screen } }
+  - await: { idle: true }
+  - assert: { visible: { id: event-card-evt_777 } }

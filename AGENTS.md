@@ -14,7 +14,10 @@ Use `bunx` instead of `npx` if the project uses bun (`bun.lock` present).
 
 ```bash
 npx expo install <package>  # ALWAYS use instead of npm/yarn/pnpm/bun add — resolves SDK-compatible versions
-npx expo start              # start the dev server
+npx expo run:ios            # build the native app, install it on the simulator, start Metro
+npx expo run:android        # the same for the Android emulator
+npx expo start              # start Metro only, for an app that is already installed
+npm test                    # Jest
 npx expo lint               # lint
 npx tsc --noEmit            # typecheck
 npx expo-doctor             # diagnose dependency and config issues
@@ -22,23 +25,25 @@ npx expo install --fix      # fix incompatible package versions
 node --test scripts/*.test.mjs  # test the repository scripts (plain Node, no Jest)
 ```
 
-Run lint and typecheck before declaring any task done.
+Run lint, typecheck and `npm test` before declaring any task done.
 
 ## Navigation & Routing
 
-- Use **Expo Router** for all navigation. Routes live in `src/app/` — every file there is a screen, `_layout.tsx` files define navigators. Keep non-route code (components, hooks, utils) outside `src/app/`.
+- Use **Expo Router** for all navigation. Routes live in `app/` — every file there is a screen, `_layout.tsx` files define navigators. Keep non-route code (components, hooks, utils) outside `app/`.
 - Import `Link`, `router`, and `useLocalSearchParams` from `expo-router`.
 - Docs: https://docs.expo.dev/router/introduction.md
 
-## Building with EAS
+## Building
 
-Use EAS to build, sign, and submit the app in the cloud (`eas build`, `eas submit`) and to ship over-the-air updates (`eas update`) — no local Xcode or Android Studio required. Run EAS CLI as `bunx eas-cli <command>` in Bun projects, or `npx eas-cli@latest <command>` otherwise; substitute that for bare `eas` in docs examples.
-Docs: https://docs.expo.dev/eas/index.md
+The app is a native build made with Expo CNG. It does not run in Expo Go, and it does not use EAS.
+
+- `npx expo run:ios` and `npx expo run:android` generate the `ios` and `android` folders, build the app and install it. Run one again after you add a library with native code or change `app.json`.
+- The iOS bundle identifier and the Android package are one id: `com.kramered.timeleft`. The scheme is `timeleft`.
+- Docs: https://docs.expo.dev/workflow/continuous-native-generation.md
 
 ## Rules
 
-- If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
-- Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
+- The `ios/` and `android/` directories are generated (Continuous Native Generation) and not committed. Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
 - Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
 
 ## Commits
@@ -80,8 +85,11 @@ When a session hands issues to subagents, their pull requests form a **stack**: 
 3. Open the pull request with the blocker's branch as base. Done when `gh pr view --json baseRefName` names that branch.
 4. Start the body with `Stacked on #<pull request>`.
 5. The session that started the subagents writes the summary of all work into the **master pull request**: the one at the bottom of the stack, based on `main`. Add a section **Stack** to its body, after Summary: one line per pull request of the stack, with its number, its issue and what it does. Done when every pull request of the stack has a line.
+6. When the stack is a tree, add an **integration pull request** at its top: one branch that merges every tip of the stack, based on `main`. End its body with one `Closes #<issue>` line per issue of the stack. Done when its branch contains the head commit of every pull request of the stack.
 
-The owner merges the stack bottom-up. After a parent merges, merge `origin/main` into the child and run `gh pr edit --base main`. `Closes #<issue>` fires only on a merge into `main`, so every pull request of the stack must reach `main` itself.
+The owner reviews each issue in its own pull request and merges only the integration pull request, with a merge commit. That one merge brings every commit of the stack to `main` and closes every issue. Afterwards close the other pull requests of the stack with a comment that names the integration pull request; do not merge them.
+
+Without an integration pull request, the owner merges the stack bottom-up. After a parent merges, merge `origin/main` into the child and run `gh pr edit --base main`. `Closes #<issue>` fires only on a merge into `main`, so every pull request of the stack must then reach `main` itself.
 
 ## AI history
 

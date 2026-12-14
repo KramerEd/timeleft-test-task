@@ -1,0 +1,84 @@
+import { FlashList } from '@shopify/flash-list';
+import { useState } from 'react';
+import { ActivityIndicator, Button, StyleSheet } from 'react-native';
+
+import { EventCard } from '@/components/EventCard';
+import { FilterSheet } from '@/components/FilterSheet';
+import { SearchField } from '@/components/SearchField';
+import { StatusChips } from '@/components/StatusChips';
+import { Text, View } from '@/components/Themed';
+import { useEvents } from '@/components/useEvents';
+import { activeCount, NO_FILTERS, sorted, withFilters } from '@/domain/filters';
+import { search } from '@/domain/search';
+import { summarise, withStatus, type StatusFilter } from '@/domain/summary';
+
+export function EventList() {
+  const { data, isPending, isLoadingError, isRefetchError, isRefetching, refetch } = useEvents();
+  const [selected, setSelected] = useState<StatusFilter>('upcoming');
+  const [query, setQuery] = useState('');
+  const [filters, setFilters] = useState(NO_FILTERS);
+
+  if (isPending) {
+    return (
+      <View testID="events-loading" style={styles.state}>
+        <ActivityIndicator accessibilityLabel="Loading Events" />
+      </View>
+    );
+  }
+  // A failed refresh keeps the old list, so only a failed first load takes the screen.
+  if (isLoadingError) {
+    return (
+      <View testID="events-error" style={styles.state}>
+        <Text>Could not load the Events.</Text>
+        <Button testID="events-retry" title="Try again" onPress={() => refetch()} />
+      </View>
+    );
+  }
+  // The Summary follows the search, the Event type and the City, but not the selected Status.
+  const narrowed = withFilters(search(data, query), filters);
+  const shown = sorted(withStatus(narrowed, selected), filters.sort);
+  return (
+    <>
+      <SearchField value={query} onChange={setQuery} />
+      <StatusChips summary={summarise(narrowed)} selected={selected} onSelect={setSelected} />
+      <FilterSheet events={data} value={filters} onChange={setFilters} />
+      {shown.length === 0 ? (
+        <View testID="events-empty" style={styles.state}>
+          <Text>No Events.</Text>
+          {activeCount(filters) > 0 && (
+            <Button testID="events-empty-clear" title="Clear filters" onPress={() => setFilters(NO_FILTERS)} />
+          )}
+        </View>
+      ) : (
+        <FlashList
+          // A new selection, search, filter or sort order starts at the top. Without the key FlashList holds the visible card in place, so "All" opens in the middle of the list.
+          key={JSON.stringify([selected, query, filters])}
+          data={shown}
+          refreshing={isRefetching}
+          onRefresh={() => refetch()}
+          ListHeaderComponent={isRefetchError ? <RefreshError /> : null}
+          // Android fades the scroll indicator after the first layout; an Argent idle wait reads the fade as a loading screen.
+          persistentScrollbar
+          // A drag hides the keyboard, so it does not cover the cards.
+          keyboardDismissMode="on-drag"
+          keyboardShouldPersistTaps="handled"
+          keyExtractor={(event) => event.id}
+          renderItem={({ item }) => <EventCard event={item} />}
+        />
+      )}
+    </>
+  );
+}
+
+function RefreshError() {
+  return (
+    <Text testID="events-refresh-error" accessibilityRole="alert" style={styles.refreshError}>
+      Could not refresh. This list may be out of date.
+    </Text>
+  );
+}
+
+const styles = StyleSheet.create({
+  state: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12 },
+  refreshError: { padding: 12, textAlign: 'center' },
+});

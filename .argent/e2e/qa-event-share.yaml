@@ -1,0 +1,38 @@
+version: 2
+steps:
+  - echo: 'Start state: the app is installed. Launch it and expect the Events screen with the Summary row, "Upcoming" selected'
+  - launch: com.kramered.timeleft
+  - await: { visible: { id: events-screen }, timeout: 15000 }
+  - await: { visible: { id: status-chip-all }, timeout: 15000 }
+  - await: { idle: true }
+  - echo: 'Tap the chip "All": event-card-evt_777 (past, the earliest Event) is the first card'
+  - tap: { id: status-chip-all }
+  - await: { visible: { id: event-card-evt_777 } }
+  - echo: 'On the Events screen. Tap event-card-evt_777; expect the Event screen with share-button'
+  - tap: { id: event-card-evt_777 }
+  - await: { visible: { id: event-screen } }
+  - await: { idle: true }
+  - assert: { visible: { id: share-button } }
+  - echo: 'On the Event screen. Tap share-button; expect the system share sheet with the link timeleft://event/evt_777'
+  - tap: { id: share-button }
+  # Raw tool steps: the system sheet is only in the accessibility tree, which `await:` does not read on iOS.
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        text: timeleft://event/evt_777
+  - echo: 'The share sheet is open. Dismiss it (system Back on Android, tap outside on iOS); expect the Event screen with share-button and no error'
+  - when: { platform: ios }
+    steps:
+      - tap: { id: PopoverDismissRegion }
+  - when: { platform: android }
+    steps:
+      - tool: button
+        args: { button: back }
+  - tool: await-ui-element
+    args:
+      condition: hidden
+      selector:
+        text: timeleft://event/evt_777
+  - assert: { visible: { id: event-screen } }
+  - assert: { visible: { id: share-button } }

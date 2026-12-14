@@ -1,0 +1,10 @@
+version: 2
+steps:
+  - echo: 'Start state: the app is installed. Launch it, expect the Events screen and the intro gone, tap the chip "All" and expect event-card-evt_777, the earliest Event of the Feed'
+  - launch: com.kramered.timeleft
+  - await: { visible: { id: events-screen }, timeout: 15000 }
+  - await: { hidden: { id: intro }, timeout: 5000 }
+  - await: { visible: { id: status-chip-all }, timeout: 15000 }
+  - await: { idle: true }
+  - tap: { id: status-chip-all }
+  - await: { visible: { id: event-card-evt_777 } }
