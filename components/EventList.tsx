@@ -58,6 +58,7 @@ export function EventList() {
       <FilterSheet events={data} value={filters} onChange={setFilters} />
       <FlashList
         ref={list}
+        testID="events-list"
         // By default FlashList holds the visible card in place when the data changes, so "All" would open in the middle of the list.
         maintainVisibleContentPosition={{ disabled: true }}
         data={shown}

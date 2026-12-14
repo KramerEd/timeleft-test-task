@@ -31,7 +31,7 @@ adb shell am start -a android.intent.action.VIEW -d timeleft://event/evt_786
 Checks:
 
 ```sh
-npm test            # Jest, 68 tests
+npm test            # Jest, 103 tests
 npx tsc --noEmit    # type check
 npx expo lint       # lint
 node --test scripts/*.test.mjs   # the AI history export script
@@ -103,22 +103,25 @@ No state library, no UI kit and no date library. Search, Status and filters are 
 
 ## Testing
 
-**Jest: the domain rules.** 8 suites, 68 tests, no render. They cover normalisation (one case per rule of the table in the spec), search, filter and sort, Summary, Event time format, the empty state and the share message. These rules hold most of the decisions and most of the risk, and they are cheap to test. `npm test` pins the time zone, so it runs the same on any machine.
+**Jest: the domain rules.** 9 suites, 96 tests, no render. They cover normalisation (one case per rule of the table in the spec), search, filter and sort, Summary, Event time format, the empty state, the location and the share message. These rules hold most of the decisions and most of the risk, and they are cheap to test. `npm test` pins the time zone, so it runs the same on any machine.
 
-**Argent e2e: the user stories.** 13 tests in `.argent/e2e/`, one per user story plus the launch and the empty states. The project rule is two passes on an iOS simulator and two on an Android emulator before a test is committed. They prove that the real app, with the real Feed, shows what the user story asks.
+**Argent e2e: the user stories.** 14 tests in `.argent/e2e/`, one per user story plus the launch and the empty states. The project rule is two passes on an iOS simulator and two on an Android emulator before a test is committed. They prove that the real app, with the real Feed, shows what the user story asks.
 
-**No component render tests.** The e2e tests cover the components through the real app. A render test would repeat them with a mock.
+**Jest with a render: what the live Feed cannot show.** 1 suite, 7 tests in `__tests__/feed.test.tsx`. They render the real routes with a controlled `fetch`: a refresh that changes 7 seats left to 3 on the card and on the Event screen, a failed refresh that keeps the list and the selection, a failed first load and its retry, an empty Feed, a `live` Event, and a shared link with a failed Feed. No mock server. Everything else on the screen stays with the e2e tests: a render test there would repeat them with a mock.
+
+**Fixtures.** A record with an id `evt_<number>` is a copy of the Feed of 2026-12-14. Any other id is made up, and each test file says so.
 
 Stated limits:
 
 - **Share:** the test proves that the system share sheet opens with the right link. It does not prove that another app receives it.
-- **Refresh:** the Feed is static, so the test cannot prove that new data arrived. It proves that the pull keeps the list and shows no error. A failed refresh was forced by hand on both platforms.
+- **Refresh:** the Feed is static, so the e2e test proves only that a pull on a device keeps the list and shows no error. Jest proves that new data arrives and that a failed refresh keeps the list. No test proves both on a device at once.
+- **Retries:** the app tries a failed request three more times, over about 7 seconds. The Jest tests turn that off.
 - **Intro:** a Skia canvas has no accessible content. The test proves that the intro leaves and the Events screen appears, not how the intro looks.
 - **Clock:** a few example Events change Status in 2028.
 
 With more time I would add:
 
-- a local Feed fixture and a mock server, so the e2e tests can prove refresh, a failed load and a `live` Event
+- a mock server, so the e2e tests can prove refresh, a failed load and a `live` Event on a device
 - the e2e tests in CI
 - component tests for the filter sheet
 - a check with a screen reader and with large text

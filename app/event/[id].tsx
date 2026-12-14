@@ -1,5 +1,5 @@
 import { Link, useLocalSearchParams } from 'expo-router';
-import { ActivityIndicator, ScrollView } from 'react-native';
+import { ActivityIndicator, Button, ScrollView } from 'react-native';
 
 import { EventDetails } from '@/components/EventDetails';
 import { Text } from '@/components/Themed';
@@ -7,7 +7,7 @@ import { useEvent } from '@/components/useEvents';
 
 export default function EventScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { data: event, isPending, isError } = useEvent(id);
+  const { data: event, isPending, isError, refetch } = useEvent(id);
 
   return (
     // The inset keeps the content below the native header on iOS.
@@ -20,7 +20,11 @@ export default function EventScreen() {
       ) : isPending ? (
         <ActivityIndicator testID="event-loading" accessibilityLabel="Loading the Event" />
       ) : isError ? (
-        <Text testID="event-error">Could not load the Event.</Text>
+        <>
+          <Text testID="event-error">Could not load the Event.</Text>
+          {/* A shared link can open before any Feed has loaded, so this screen needs its own way out. */}
+          <Button testID="event-retry" title="Try again" onPress={() => refetch()} />
+        </>
       ) : (
         <>
           <Text testID="event-not-found">Event not found</Text>
