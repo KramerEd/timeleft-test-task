@@ -58,7 +58,7 @@ Every Event reads as an invitation: what, where, when, and how many seats are ta
 26. As a user with dark mode on, I want a warm dark appearance, so that the app does not glare at night.
 27. As a user with large text on, I want all text to scale, so that I can read the app.
 28. As a user with a screen reader, I want each row read as one sentence, so that I can browse by swiping.
-29. As a user with reduced motion on, I want no intro animation, so that the app does not move without need.
+29. As a user with reduced motion on, I want the intro cut to a short fade, so that the app does not move without need.
 30. As a user, I want the splash to have the same ground colour as the app, so that the launch does not flash.
 31. As a user, I want an icon that shows what the app is about, so that I can find it on the home screen.
 32. As a user, I want loading, error, stale-list and empty states in the same look, so that they do not feel like another app.
@@ -139,7 +139,16 @@ Every Event reads as an invitation: what, where, when, and how many seats are ta
 
 ### Intro, splash, icon
 
-- The intro keeps its mechanics. The cover uses the ground colour and the ring uses ink.
+- The intro reuses the launch intro of the owner's app ACE (owner, 2026-12-14). It replaces the ring intro. The source is `mobile/src/components/launch-screen.tsx`, `login-welcome.tsx` (launch mode only) and `atlas-pulse/` in the repository `ace-autopark`, with its design note `docs/design/login-launch-transition.md`.
+- Sequence, with the timings of the source: the native splash shows the mark; Skia draws the same mark and the splash hides with no fade; a drop falls to the centre (240 ms); a ripple grows to the far corner and wipes the mark, with particles behind its front (to 1600 ms); the particles gather into the mark as dots (600 ms); the overlay fades out over the app (350 ms).
+- What changes from the source: the mark is this app's mark, with its own baked dot mask; the overlay uses the ground colour and the particles use ink; the drop and the glow use the action colour. Nothing of the ACE brand, its login screen, its car replay or its haptics comes over.
+- Port only the launch path. It needs Skia, Reanimated and Worklets, which are installed, and `expo-splash-screen`. Add no other library.
+- The source relies on the React Compiler to keep its callbacks stable. This app does not use it, so memoize the completion callback and the scene. Without that, a render during the intro cancels the animation and the overlay stays.
+- The source has no fallback. Add one: if the canvas is not ready after 2 seconds, hide the splash and skip the intro.
+- Rules of the current intro that stay: it plays only on a cold start at `/`, not from a link; the app under it is mounted; the test ID `intro` stays on the overlay.
+- The source blocks touches and hides the app from screen readers until the fade ends. Keep that; it lasts about 2.5 seconds.
+- Reduced motion: no drop, ripple or gathering; the finished mark shows and the overlay fades in 150 ms.
+- The source was verified on iOS only, on Expo SDK 57. Verify the hand-off from the native splash on Android, where the system crops the splash icon to a circle.
 - The splash background is the light ground colour, with the dark ground for dark mode if the splash plugin supports it in SDK 58.
 - The icon is an original mark: a table seen from above, a ring with seat marks around it, one of them hollow. It uses ink on the ground colour. It does not use Timeleft's logo or its "eyes" glyph.
 - One SVG source in `assets` produces the icon, the Android adaptive layers, the monochrome layer, the splash image and the favicon.
@@ -152,7 +161,7 @@ Every Event reads as an invitation: what, where, when, and how many seats are ta
 
 ### Motion
 
-- No new animation. Screen and sheet transitions are the system's. A pressed row or button dims.
+- The intro is the only authored animation. Screen and sheet transitions are the system's. A pressed row or button dims.
 
 ## Testing Decisions
 
@@ -176,7 +185,7 @@ The owner confirmed these seams on 2026-12-14. No new seam is added.
 
 - Booking, photographs, maps, a second tab.
 - Timeleft's logo, fonts and image assets.
-- New animation beyond the existing intro.
+- Animation other than the intro.
 - Remembering search, Status or filters between launches.
 - A tablet layout and the web build.
 - The open issues #35, #36, #37 and #38. They keep their own tickets. Issue #37 touches the list key; land it before the day grouping ticket.
