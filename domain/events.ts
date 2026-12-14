@@ -43,7 +43,9 @@ export type Event = {
 export function normalise(feed: FeedRecord[], now: number): Event[] {
   const events = new Map<string, Event>();
   for (const record of feed) {
-    // A duplicate id keeps the first record.
+    // The Feed is outside the app: a record with no id has no list key and no link, so it is dropped.
+    if (typeof record?.id !== 'string' || !record.id) continue;
+    // A duplicate id keeps the first record, so the winner follows the order of the Feed (see the spec).
     if (events.has(record.id)) continue;
 
     const parsed = record.date ? Date.parse(record.date) : NaN;
