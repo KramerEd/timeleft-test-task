@@ -6,7 +6,8 @@ import 'react-native-reanimated';
 
 import { Intro } from '@/components/Intro';
 import { queryClient } from '@/components/useEvents';
-import { type, useColors } from '@/constants/theme';
+import { FiltersProvider } from '@/components/useFilters';
+import { radius, type, useColors } from '@/constants/theme';
 
 export {
   // Catch any errors thrown by the Layout component.
@@ -28,13 +29,27 @@ export default function RootLayout() {
   return (
     <QueryClientProvider client={queryClient}>
       <ThemeProvider value={theme}>
-        <Stack screenOptions={{ headerTitleStyle: type.heading, headerTintColor: colors.ink, headerShadowVisible: false }}>
-          {/* The title is what a screen reader says for the Back button of the Event screen. */}
-          <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'Events' }} />
-          <Stack.Screen name="event/[id]" options={{ title: 'Event', headerBackButtonDisplayMode: 'minimal' }} />
-        </Stack>
-        <Intro />
-        <StatusBar style="auto" />
+        <FiltersProvider>
+          <Stack screenOptions={{ headerTitleStyle: type.heading, headerTintColor: colors.ink, headerShadowVisible: false }}>
+            {/* The title is what a screen reader says for the Back button of the Event screen. */}
+            <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'Events' }} />
+            <Stack.Screen name="event/[id]" options={{ title: 'Event', headerBackButtonDisplayMode: 'minimal' }} />
+            {/* The platform's sheet: a grabber, a swipe down and a tap outside close it. */}
+            <Stack.Screen
+              name="filters"
+              options={{
+                presentation: 'formSheet',
+                headerShown: false,
+                sheetGrabberVisible: true,
+                sheetAllowedDetents: [0.7, 1],
+                sheetCornerRadius: radius.md * 2,
+                contentStyle: { backgroundColor: colors.ground },
+              }}
+            />
+          </Stack>
+          <Intro />
+          <StatusBar style="auto" />
+        </FiltersProvider>
       </ThemeProvider>
     </QueryClientProvider>
   );

@@ -12,7 +12,8 @@ steps:
   - tap: { id: filters-button }
   - await: { visible: { id: filters-sheet } }
   - await: { idle: true }
-  - echo: 'Pick the City Zürich (city-option-10) and tap Done: the sheet closes, the button counts 1 filter, the first Zürich Event event-card-evt_536 shows and the Paris Event event-card-evt_777 leaves the list'
+  - echo: 'Scroll the City list to Zürich (city-option-10), the last City, pick it and tap Done: the sheet closes, the button counts 1 filter, the first Zürich Event event-card-evt_536 shows and the Paris Event event-card-evt_777 leaves the list'
+  - scroll-to: { target: { id: city-option-10 } }
   - tap: { id: city-option-10 }
   - tap: { id: filters-done }
   - await: { hidden: { id: filters-sheet } }

@@ -1,5 +1,5 @@
 import { FlashList, type FlashListRef } from '@shopify/flash-list';
-import { useNavigation } from 'expo-router';
+import { router, useNavigation } from 'expo-router';
 import { useHeaderHeight } from 'expo-router/react-navigation';
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Platform, StyleSheet, View } from 'react-native';
@@ -7,7 +7,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { DayHeader } from '@/components/DayHeader';
 import { EventCard } from '@/components/EventCard';
-import { FilterSheet } from '@/components/FilterSheet';
 import { FILTERS_BUTTON_ROOM, FiltersButton } from '@/components/FiltersButton';
 import { SearchField } from '@/components/SearchField';
 import { StatusChips } from '@/components/StatusChips';
@@ -15,6 +14,7 @@ import { Text } from '@/components/Text';
 import { TextButton } from '@/components/TextButton';
 import { space, useColors } from '@/constants/theme';
 import { useEvents } from '@/components/useEvents';
+import { useFilters } from '@/components/useFilters';
 import { emptyState, type EmptyAction } from '@/domain/emptyState';
 import { withDayHeaders, type DayHeader as Day } from '@/domain/days';
 import type { Event } from '@/domain/events';
@@ -27,8 +27,7 @@ export function EventList() {
   const { data, isPending, isLoadingError, isRefetchError, isRefetching, refetch } = useEvents();
   const [selected, setSelected] = useState<StatusFilter>('upcoming');
   const [query, setQuery] = useState('');
-  const [filters, setFilters] = useState(NO_FILTERS);
-  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [filters, setFilters] = useFilters();
   const list = useRef<FlashListRef<Event | Day>>(null);
   const colors = useColors();
 
@@ -125,8 +124,7 @@ export function EventList() {
         keyExtractor={(row) => ('day' in row ? row.day : row.id)}
         renderItem={({ item }) => ('day' in item ? <DayHeader day={item} /> : <EventCard event={item} dated={!byDay} />)}
       />
-      <FiltersButton count={activeCount(filters)} bottom={buttonBottom} onPress={() => setFiltersOpen(true)} />
-      <FilterSheet events={data} value={filters} onChange={setFilters} open={filtersOpen} onClose={() => setFiltersOpen(false)} />
+      <FiltersButton count={activeCount(filters)} bottom={buttonBottom} onPress={() => router.push('/filters')} />
     </View>
   );
 }

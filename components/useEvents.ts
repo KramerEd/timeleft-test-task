@@ -23,6 +23,11 @@ export function useEvents() {
   return useQuery(eventsQuery);
 }
 
+/** The loaded Feed, for the filter sheet. It opens over the list, so it must not refetch the list behind it. */
+export function useLoadedEvents() {
+  return useQuery({ ...eventsQuery, staleTime: Infinity });
+}
+
 /** One Event, from the cache entry of `useEvents`. `data` is `undefined` for an unknown id. */
 export function useEvent(id: string) {
   return useQuery({
