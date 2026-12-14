@@ -1,4 +1,4 @@
-import { normalise, soonestFirst, type FeedRecord } from './events';
+import { availability, availabilityLabel, normalise, soonestFirst, type FeedRecord } from './events';
 
 // Every record below is copied from the Feed (2026-12-14).
 const NOW = Date.parse('2026-12-14T12:00:00Z');
@@ -101,4 +101,35 @@ test('soonestFirst orders by Event time, then by id, with no Event time last', (
     NOW,
   );
   expect(events.sort(soonestFirst).map((event) => event.id)).toEqual(['evt_62', 'evt_231', 'evt_383', 'evt_894']);
+});
+
+describe('availability', () => {
+  test('Booked below Capacity gives the seats left', () => {
+    expect(availability(6, 12)).toBe(6);
+  });
+
+  test('Booked equal to Capacity is Full', () => {
+    expect(availability(20, 20)).toBe(0);
+  });
+
+  test('Booked above Capacity is Full (evt_87)', () => {
+    expect(availability(16, 12)).toBe(0);
+  });
+
+  test('Booked null is unknown', () => {
+    expect(availability(null, 20)).toBeNull();
+  });
+
+  test('Capacity 0 is unknown', () => {
+    expect(availability(0, 0)).toBeNull();
+  });
+});
+
+test('availabilityLabel names the Status first, then the seats', () => {
+  expect(availabilityLabel({ status: 'cancelled', availability: 5 })).toBe('Cancelled');
+  expect(availabilityLabel({ status: 'past', availability: null })).toBe('Past');
+  expect(availabilityLabel({ status: 'upcoming', availability: 0 })).toBe('Full');
+  expect(availabilityLabel({ status: 'live', availability: 6 })).toBe('6 seats left');
+  expect(availabilityLabel({ status: 'upcoming', availability: 1 })).toBe('1 seat left');
+  expect(availabilityLabel({ status: 'upcoming', availability: null })).toBeNull();
 });

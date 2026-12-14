@@ -63,11 +63,25 @@ export function normalise(feed: FeedRecord[], now: number): Event[] {
       country: city?.country?.name ?? null,
       booked,
       capacity,
-      availability: booked === null || !capacity ? null : Math.max(0, capacity - booked),
+      availability: availability(booked, capacity),
       status,
     });
   }
   return [...events.values()];
+}
+
+/** Availability: seats left. 0 is Full; `null` is unknown (Booked missing, or Capacity missing or 0). */
+export function availability(booked: number | null, capacity: number | null): number | null {
+  return booked === null || !capacity ? null : Math.max(0, capacity - booked);
+}
+
+/** The one label of an Event card. `null` when the Status is open and the Availability is unknown. */
+export function availabilityLabel(event: Pick<Event, 'status' | 'availability'>): string | null {
+  if (event.status === 'cancelled') return 'Cancelled';
+  if (event.status === 'past') return 'Past';
+  if (event.availability === null) return null;
+  if (event.availability === 0) return 'Full';
+  return event.availability === 1 ? '1 seat left' : `${event.availability} seats left`;
 }
 
 /** Sort order "Soonest": Event time, then id. An Event with no Event time goes last. */
