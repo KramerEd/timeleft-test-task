@@ -164,3 +164,61 @@ Red as expected. Now the fix and the Status cleanup.
 - `Skill` {"skill":"mattpocock-skills:pr"}
 
 - `Bash` {"command":"cat >> .argent/README.md <<'EOF'\n\n## 8. Verified in #2\n\n- The live `await-ui-element` also misses `event-card-<id>` on iOS: the card is a contai
+
+- `Bash` {"command":"git add .argent/README.md .argent/e2e/qa-events-browse.yaml .scratch/event-discovery/evidence/issue-2-android.png .scratch/event-discovery/evidence/
+
+- `Bash` {"command":"SHA=$(git rev-parse HEAD) && B=https://github.com/KramerEd/timeleft-test-task/blob/$SHA && cat > /private/tmp/claude-501/-Users-[redacted]-orca-work
+
+- `mcp__savvy-progress__step` {"done":7,"total":7,"note":"Done"}
+
+Issue #2 is shipped as pull request #20, stacked on #19 and not merged.
+
+- **Pull request:** #20, https://github.com/KramerEd/timeleft-test-task/pull/20, base `KramerEd/issue-1-scaffold` (confirmed with `gh pr view --json baseRefName`).
+- **Commit:** `7eecaf1` on `KramerEd/issue-2-browse`, one commit, `ai-history/` included (the export exited 0).
+- **Issue #2:** all nine checklist items are ticked.
+
+## Results
+
+| Check | Result |
+|---|---|
+| `npm test` | 2 suites, 13 tests passed |
+| `npx tsc --noEmit`, `npx expo lint` | no errors |
+| `qa-events-browse`, iOS | PASS twice, 6 steps, no warning |
+| `qa-events-browse`, Android | PASS twice, 6 steps, no warning |
+| `qa-app-launch` | PASS on both platforms |
+
+Each platform got fresh Argent services before its first pass. The installed builds loaded the new bundle, so I did not rebuild the native apps.
+
+## Decisions the owner should know
+
+- **`persistentScrollbar` on the list.** Android fades the scroll indicator after the first layout, and the Argent idle wait then passes with a warning. The prop removes the warning but keeps the indicator always visible on Android. It is a product change made for the test.
+- **Tie-break by id is textual.** `evt_1044` sorts before `evt_24`. The order is fixed, not numeric.
+- **An unknown Status string follows the Event time,** like a missing Status. The Feed has none today.
+- **Status is computed when the Feed loads.** It does not change until the next load.
+- **Empty Zone names.** The code review found `evt_60` and `evt_280` with `zone.name: ""`. `normalise` turns them into `null`, with a Jest case.
+
+## Not verified
+
+- The error and empty states. I did not force a failed fetch or an empty Feed on a device.
+- A `null` record or a record with no id. The Feed has neither, and `normalise` does not guard against them.
+- Scroll performance was not measured. The test only scrolls to row 31.
+- No control run with a wrong id for this test.
+
+## What issues #3, #4, #5 and #11 must know
+
+- **Layout:** pure domain code is in the new `domain/` folder. Components and the hook are in `components/`. The screen `app/(tabs)/index.tsx` only renders `<EventList />` inside `events-screen`.
+- **Event type and normalisation:** `domain/events.ts` exports `Event`, `Status`, `FeedRecord`, `normalise(feed, now)` and `soonestFirst(a, b)`. Tests are in `domain/events.test.ts`.
+  - `Event` is `{ id, type, time, zone, city, country, booked, capacity, availability, status }`.
+  - `time` is epoch milliseconds read as UTC, or `null`. Format it with UTC getters (#3).
+  - `availability` is the seats left: 0 is Full, `null` is unknown. `booked` and `capacity` stay raw for the fill bar (#4).
+  - `type` is lower-case or `"Other"`; the card capitalises it with a style.
+- **Query hook:** `useEvents()` in `components/useEvents.ts`, query key `['events']`. Its data is `Event[]`, already normalised and sorted soonest first. The `QueryClientProvider` is in `app/_layout.tsx`.
+- **Card:** `components/EventCard.tsx`, prop `event`. Ids are `event-card-<id>`, `event-card-<id>-type` and `event-card-<id>-location`. `event-card-<id>-date` exists only for an Event with no Event time and shows "Date TBA"; #3 must extend that element.
+- **List:** `components/EventList.tsx` calls `useEvents()` itself and owns `events-loading`, `events-error`, `events-retry` and `events-empty`. Issues #5 and #11 will both edit this file, so expect a merge conflict.
+- **Argent test:** `qa-events-browse` in `.argent/e2e/qa-events-browse.yaml`. It does not tap `status-chip-all`; #5 must re-record it.
+- **Argent quirks, in `.argent/README.md` section 8:** the live `await-ui-element` misses `event-card-<id>` on iOS, because the card is a container. Prove it with `native-find-views`; the runner finds it. Keep `persistentScrollbar`.
+- **Metro:** runs detached from my worktree on port 8081, log at `/private/tmp/claude-501/-Users-[redacted]-orca-workspaces-timeleft-test-task-megrim/ebcc5382-920c-430c-863b-f6ad4d01d48d/scratchpad/metro.log`. Four agents share that port and two devices, so each must stop it and start its own; test runs on one device will collide. Do not start Metro with `CI=1`: it turns off file watching and new files do not resolve.
+
+Both devices are booted. I stopped the Metro of the issue #1 worktree, as instructed.
+
+Skipped: the `mattpocock-skills:tdd` skill was not loaded; I wrote the tests first by hand. The risk to weigh is `persistentScrollbar`, which changes what Android users see.
