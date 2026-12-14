@@ -260,3 +260,58 @@ Re-record `qa-app-launch` against the fixed bundle.
 - `Bash` {"command":"cat > .argent/e2e/qa-app-launch.yaml <<'EOF'\nversion: 2\nsteps:\n  - echo: 'Start state: the app is installed. Launch it, expect the Events screen,
 
 - `Bash` {"command":"P=$(lsof -t -nP -iTCP:8081 -sTCP:LISTEN); ps -o command= -p $P | grep -q agent-a6b01b4a9922ccfe4 && kill $P; sleep 2; lsof -nP -iTCP:8081 -sTCP:LIST
+
+- `Bash` {"command":"git add .argent/e2e/qa-app-launch.yaml .argent/e2e/qa-events-browse.yaml .argent/e2e/qa-events-summary.yaml .scratch/event-discovery/evidence/issue-
+
+- `Bash` {"command":"SHA=$(git rev-parse HEAD) && B=https://github.com/KramerEd/timeleft-test-task/blob/$SHA && ls ai-history/ebcc5382-920c-430c-863b-f6ad4d01d48d/subage
+
+Issue #5 is done: pull request #24, one commit `3ff6d8d`, based on `KramerEd/issue-2-browse`.
+
+- **Pull request:** https://github.com/KramerEd/timeleft-test-task/pull/24. The body starts with `Stacked on #20` and ends with `Closes #5`. Not merged.
+- **Checklist:** all seven items of the issue are ticked.
+
+## Results
+
+| Check | Result |
+|---|---|
+| `npm test` | 3 suites, 16 tests passed |
+| `npx tsc --noEmit`, `npx expo lint` | no errors |
+| `qa-events-summary` (new, 12 steps) | PASS twice on iOS, twice on Android |
+| `qa-events-browse` (re-recorded, 8 steps) | PASS twice on iOS, twice on Android |
+| `qa-app-launch` (re-recorded, 6 steps) | PASS twice on iOS, twice on Android |
+
+All counted runs were made under the new lock `device2.lock`, with fresh Argent services before pass 1 and Metro from my worktree before and after each run. No run showed a warning. I discarded the runs made before the last code edit and ran everything again.
+
+## Lock
+
+- I released `device2.lock` and stopped my Metro. Port 8081 is free.
+- Before your message I had found the `mkdir -p` alias myself. I had not touched the devices under the old lock; I only started an empty recording.
+- At 13:17, under the old lock, I stopped the Metro of the earlier agent `agent-a278ce126e0bc08ba` (pid 9183).
+
+## Decisions the owner should know
+
+- **`key={selected}` on the list.** The list remounts on each chip tap and starts at the top. Without the key, FlashList holds the visible card in place, so "All" opens in the middle and `event-card-evt_777` is off screen. A live recording caught this.
+- **Two pure functions, not one.** `summarise(events)` and `withStatus(events, selected)` are in `domain/summary.ts`. The code review asked for the filter rule in the domain, per the spec.
+- **The chips live inside `EventList`.** They do not show while the Feed loads or after a Feed error.
+- **`qa-app-launch` got a check after the tap:** `event-card-evt_777` is visible.
+- **Chip layout:** five equal-width chips, label above count, so all five fit without a scroll.
+
+## Not verified
+
+- No Argent step checks that "Upcoming" is selected at start. The script of the issue has none. The screenshots and the accessibility tree show it on both platforms.
+- On iOS the live recorder does not see container ids (`events-screen`, `event-card-<id>`). I proved them live with `native-find-views`, as the README says.
+- The recorder saved each chip tap as coordinates. I changed them to `tap: { id: status-chip-... }` in polish.
+- Not tested: VoiceOver and TalkBack by ear, large font scales, dark mode on Android.
+
+## For later issues
+
+- **Sibling Argent tests lack the `status-chip-all` tap:** the tests of #3 and #4, and `qa-events-refresh` of #11 (pull request #21). After a merge with this branch the app starts on "Upcoming", so a test that gates on a past or cancelled Event fails. Re-record each with the tap after launch. The Merge Danger section of #24 says the same.
+- **Conflict risk:** `components/EventList.tsx` against #11. I rewrote its last return (fragment, chips, empty state, list). `EventCard.tsx` is untouched.
+- **A refresh state inside the list (#11) resets on a chip tap,** because the list remounts.
+- **New files:** `domain/summary.ts` (exports `StatusFilter`, `Summary`, `summarise`, `withStatus`), `domain/summary.test.ts`, `components/StatusChips.tsx`, `.argent/e2e/qa-events-summary.yaml`.
+- **New testIDs:** `status-chip-all`, `status-chip-upcoming`, `status-chip-live`, `status-chip-past`, `status-chip-cancelled`.
+- **`events-empty` changed meaning:** it now also shows for a Status with no Events ("Live" has 0), with the chips above it.
+- **Search (#6) and filters (#7):** pass the narrowed list to `summarise`, but not the Status selection.
+- **Test pattern after launch:** wait for `events-screen`, then `status-chip-all`, then idle, then tap `status-chip-all`.
+
+Evidence screenshots: `~/Desktop/work/timeleft-test-task/.claude/worktrees/agent-a6b01b4a9922ccfe4/.scratch/event-discovery/evidence/issue-5-ios.png` and `issue-5-android.png` in the same folder.
