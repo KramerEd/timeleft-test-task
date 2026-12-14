@@ -13,7 +13,7 @@ import { search } from '@/domain/search';
 import { summarise, withStatus, type StatusFilter } from '@/domain/summary';
 
 export function EventList() {
-  const { data, isPending, isError, refetch } = useEvents();
+  const { data, isPending, isLoadingError, isRefetchError, isRefetching, refetch } = useEvents();
   const [selected, setSelected] = useState<StatusFilter>('upcoming');
   const [query, setQuery] = useState('');
   const [filters, setFilters] = useState(NO_FILTERS);
@@ -25,7 +25,8 @@ export function EventList() {
       </View>
     );
   }
-  if (isError) {
+  // A failed refresh keeps the old list, so only a failed first load takes the screen.
+  if (isLoadingError) {
     return (
       <View testID="events-error" style={styles.state}>
         <Text>Could not load the Events.</Text>
@@ -53,6 +54,9 @@ export function EventList() {
           // A new selection, search, filter or sort order starts at the top. Without the key FlashList holds the visible card in place, so "All" opens in the middle of the list.
           key={JSON.stringify([selected, query, filters])}
           data={shown}
+          refreshing={isRefetching}
+          onRefresh={() => refetch()}
+          ListHeaderComponent={isRefetchError ? <RefreshError /> : null}
           // Android fades the scroll indicator after the first layout; an Argent idle wait reads the fade as a loading screen.
           persistentScrollbar
           // A drag hides the keyboard, so it does not cover the cards.
@@ -66,6 +70,15 @@ export function EventList() {
   );
 }
 
+function RefreshError() {
+  return (
+    <Text testID="events-refresh-error" accessibilityRole="alert" style={styles.refreshError}>
+      Could not refresh. This list may be out of date.
+    </Text>
+  );
+}
+
 const styles = StyleSheet.create({
   state: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12 },
+  refreshError: { padding: 12, textAlign: 'center' },
 });
