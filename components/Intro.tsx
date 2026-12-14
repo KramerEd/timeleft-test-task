@@ -7,7 +7,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { useColors } from '@/constants/theme';
 
 const FADE = 300;
-// On iOS the native header and the tab bar report their sizes a moment after the first frame, and the list settles
+// On iOS the native header reports its size a moment after the first frame, and the list settles
 // by a few points. The cover stays for that moment, so the user never sees the settle.
 const HOLD = 250;
 // The width of the mark on the native splash (`imageWidth` in app.json), so the hand-off shows no jump.

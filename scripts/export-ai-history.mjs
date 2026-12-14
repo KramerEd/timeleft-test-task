@@ -34,6 +34,8 @@ const SECRETS = [
   /\b(?:gh[pousr]_[A-Za-z0-9]{36,}|github_pat_\w{40,}|sk-ant-[\w-]{20,}|sk-[A-Za-z0-9]{32,}|AKIA[0-9A-Z]{16}|xox[baprs]-[\w-]{10,}|AIza[\w-]{35})/g,
   /\beyJ[\w-]{10,}\.eyJ[\w-]{10,}\.[\w-]{10,}/g,
 ];
+// The hardware id of a physical iPhone or iPad, as device tools print it. Simulator ids are random and stay.
+const DEVICE_ID = /\b0000[0-9A-F]{4}-[0-9A-F]{16}\b/gi;
 // A path in the owner's home folder, written in one of three ways.
 const HOME_PATH = /(?:\/(?:Users|home)\/[^/\s"'\\]+|~|\$HOME)\/[^\s"'\\]+/g;
 
@@ -45,6 +47,7 @@ const scrub = (text, patterns) =>
       .replace(DATA_URL, (_, kind) => (kind === 'image' ? IMAGE : BINARY))
       .replace(FILE_HEADER, IMAGE)
       .replace(LONG_RUN, (run) => (isEncoded(run) ? BINARY : run))
+      .replace(DEVICE_ID, '[device id removed]')
       .replace(/\/Users\/[^/\s"'\\]+/g, '~')
       .replace(EMAIL, (m) => (isPrivate(m) ? '[email]' : m)),
   );
@@ -88,6 +91,11 @@ export function redactLine(raw, patterns, outside = new Set()) {
       block.content = UNRELATED;
       line.toolUseResult = UNRELATED;
     }
+  }
+  // Thinking is the model's scratch text. The owner never saw it as a message, and nobody reviewed it for private data.
+  if (Array.isArray(content)) {
+    line.message.content = content.filter((b) => b.type !== 'thinking' && b.type !== 'redacted_thinking');
+    if (content.length && !line.message.content.length) return null;
   }
   return walk(line, (s) => scrub(s, patterns));
 }

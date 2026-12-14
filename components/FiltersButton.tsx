@@ -9,7 +9,7 @@ const SIZE = 56;
 /** The height the button takes above its `bottom`: the list keeps this much free at its end, so the button never covers the last Event. */
 export const FILTERS_BUTTON_ROOM = SIZE + space.lg;
 
-/** The Filters button: one round button at the bottom right, above the tab bar, with the number of active filters. */
+/** The Filters button: one round button at the bottom right, with the number of active filters. */
 export function FiltersButton({ count, bottom, onPress }: { count: number; bottom: number; onPress: () => void }) {
   const colors = useColors();
   return (
