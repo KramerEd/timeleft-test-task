@@ -124,6 +124,8 @@ export function EventList() {
         keyExtractor={(row) => ('day' in row ? row.day : row.id)}
         renderItem={({ item }) => ('day' in item ? <DayHeader day={item} /> : <EventCard event={item} dated={!byDay} />)}
       />
+      {/* iOS: the native header is clear glass, and rows showed through it above the sticky day header. This paints it. */}
+      {under > 0 && <View pointerEvents="none" style={[styles.header, { height: under, backgroundColor: colors.ground }]} />}
       <FiltersButton count={activeCount(filters)} bottom={buttonBottom} onPress={() => router.push('/filters')} />
     </View>
   );
@@ -146,6 +148,7 @@ function RefreshError() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
+  header: { position: 'absolute', top: 0, left: 0, right: 0 },
   state: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.md },
   // At the top, not centred: the keyboard covers the centre of the list while the user types a search.
   empty: { flex: 1, alignItems: 'center', gap: space.sm, paddingTop: space.xxl + space.lg, paddingHorizontal: space.xl },
