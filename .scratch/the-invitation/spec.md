@@ -198,3 +198,37 @@ The owner confirmed these seams on 2026-12-14. No new seam is added.
 - The critique that started this work is in `.impeccable/critique/` on the owner's machine. Its findings are in the Problem Statement.
 - Risk the owner accepted with this direction: sentence rows are taller than table rows, so fewer Events fit on one screen.
 - The pink action colour is the middle stop of the gradient on Timeleft's sign-up button. The owner confirmed the palette on 2026-12-14.
+
+## Revision 1 (2026-12-14, after a second read of the brief)
+
+The owner asked for a second read of the test brief and for restraint. The brief values "clarity, strong mobile UX, code quality and maintainability" and asks users to "quickly find events". These decisions replace the text above where they differ. The ticket files stay frozen; each changed ticket has a comment on its GitHub issue.
+
+### Launch (replaces "Intro, splash, icon", the intro part; ticket #48)
+
+- The ACE intro is not ported. It holds the screen for about 2.5 seconds and blocks touches, and the user came to browse Events.
+- The native splash shows the mark on the ground colour. The app mounts under a cover that shows the same mark in the same place. The cover fades out in 300 ms. That is the whole launch.
+- The cover never takes a touch, and the app under it is open to a screen reader from the first frame.
+- Reduced motion: no cover.
+- The cover keeps the test ID `intro` and plays only on a cold start at `/`.
+- The cover is plain views and Reanimated. Skia has no other user, so the package `@shopify/react-native-skia` leaves the app.
+- The icon, the splash image and the one SVG source stay as specified.
+
+### Filters button (replaces the iOS part of "Events screen"; ticket #44)
+
+- In Expo Router SDK 58 a native tab trigger selects a route. It has no press action, so the separate round button of the iOS tab bar cannot open a sheet without an empty route behind it.
+- The Filters button is one round button at the bottom right on both platforms, above the tab bar, in ink. It adds no library. Size, badge, test ID and accessibility label stay as specified.
+
+### What stays, on purpose
+
+- The native tab bar with one tab (owner, 2026-12-14). It is the lightest tab bar the platform has. The brief starts from the tabs template.
+- The Summary row, the day groups, the invitation row, the seat marks, the Event screen and the filter sheet.
+
+### Verification, added to every ticket
+
+- Screenshots before and after on iOS and Android, light and dark.
+- One pass at the largest standard text size, one on a small screen (iPhone SE), one with reduced motion, one with the keyboard open on the Events screen.
+- The last pull request of the stack carries a review of the whole journey: launch, browse, search, filter, open, share, Back, and the loading, empty, error and Incomplete states.
+
+### Base of the stack
+
+- The stack sits on pull request #40 (this spec) and on the correctness stack #62 to #70, merged into its first branch. The location and Status rules of that stack are the ones the invitation sentence reads.
