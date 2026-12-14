@@ -1,5 +1,5 @@
 import { FlashList, type FlashListRef } from '@shopify/flash-list';
-import { router, useNavigation } from 'expo-router';
+import { router } from 'expo-router';
 import { useHeaderHeight } from 'expo-router/react-navigation';
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Platform, StyleSheet, View } from 'react-native';
@@ -35,21 +35,14 @@ export function EventList() {
   // The room for the header is padding, not an inset: the top of the list stays at 0, where FlashList scrolls to.
   const header = useHeaderHeight();
   const under = Platform.OS === 'ios' ? header : 0;
-  // On iOS the tab bar floats over the screen, so the Filters button stands on its line. On Android the screen ends above the bar.
+  // The Filters button stands above the bottom safe area: the home indicator on iOS, the gesture bar on Android.
   const insets = useSafeAreaInsets();
-  const buttonBottom = Platform.OS === 'ios' ? insets.bottom : space.lg;
+  const buttonBottom = insets.bottom + space.lg;
 
   // A new selection, search, filter or sort order starts at the top. A scroll, not a `key`: a key rebuilds every card on each keystroke (#37).
   useEffect(() => {
     list.current?.scrollToTop();
   }, [selected, query, filters]);
-
-  // A tap on the tab returns the list to the top. iOS does it in the native tab bar; Android gets the event here.
-  const navigation = useNavigation();
-  useEffect(() => {
-    if (Platform.OS === 'ios') return;
-    return navigation.getParent()?.addListener('tabPress' as never, () => list.current?.scrollToTop({ animated: true }));
-  }, [navigation]);
 
   if (isPending) {
     return (

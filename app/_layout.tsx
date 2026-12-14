@@ -15,7 +15,7 @@ export {
 } from 'expo-router';
 
 // A cold start from timeleft://event/<id> puts the Events screen under the Event screen, so Back stays in the app.
-export const unstable_settings = { anchor: '(tabs)' };
+export const unstable_settings = { anchor: 'index' };
 
 export default function RootLayout() {
   const base = useColorScheme() === 'dark' ? DarkTheme : DefaultTheme;
@@ -31,8 +31,8 @@ export default function RootLayout() {
       <ThemeProvider value={theme}>
         <FiltersProvider>
           <Stack screenOptions={{ headerTitleStyle: type.heading, headerTintColor: colors.ink, headerShadowVisible: false }}>
-            {/* The title is what a screen reader says for the Back button of the Event screen. */}
-            <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'Events' }} />
+            {/* The title is also what a screen reader says for the Back button of the Event screen. */}
+            <Stack.Screen name="index" options={{ title: 'Events' }} />
             <Stack.Screen name="event/[id]" options={{ title: 'Event', headerBackButtonDisplayMode: 'minimal' }} />
             {/* The platform's sheet: a grabber, a swipe down and a tap outside close it. */}
             <Stack.Screen
