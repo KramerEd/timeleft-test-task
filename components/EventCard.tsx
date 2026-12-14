@@ -2,6 +2,7 @@ import { StyleSheet } from 'react-native';
 
 import { Text, View } from '@/components/Themed';
 import type { Event } from '@/domain/events';
+import { formatEventTime } from '@/domain/eventTime';
 
 export function EventCard({ event }: { event: Event }) {
   const id = `event-card-${event.id}`;
@@ -13,7 +14,7 @@ export function EventCard({ event }: { event: Event }) {
       <Text testID={`${id}-location`}>
         {event.zone && event.city ? `${event.zone}, ${event.city}` : 'Location TBA'}
       </Text>
-      {event.time === null && <Text testID={`${id}-date`}>Date TBA</Text>}
+      <Text testID={`${id}-date`}>{formatEventTime(event.time)}</Text>
     </View>
   );
 }
