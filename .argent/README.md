@@ -40,6 +40,7 @@ A test can only be as stable as the ids the app gives it.
 6. After `launch:`, wait for `events-screen` with `timeout: 15000`. The intro and the first fetch run before it.
 7. Use `scroll-to` to reach a row. The list is virtualised, so an off-screen row is not in the tree. Use `swipe` only for pull-to-refresh.
 8. Each acceptance criterion maps to one `await:` or `assert:`. An `echo:` or a screenshot is not a verdict.
+   Exception: a check on a system surface (the share sheet) is a raw `tool: await-ui-element` step, see section 9.
 9. For "X disappears", check the same id as `visible` first, then act, then check `hidden`.
 10. Add a `snapshot:` only for a visual claim (the availability bar, a card layout). Crop it with `cropOn`. Do not commit a baseline before the user reviews it.
 11. Never weaken a check to get a pass. A real failure is a bug report.
@@ -75,7 +76,6 @@ Pass `--device <UDID>` when more than one simulator is booted.
 
 ## 6. Not verified yet
 
-- Whether a test can read the system share sheet. Check it in a scratch test before the share ticket.
 - Whether `launch:` of a development build reloads the bundle from Metro each time.
 - What `argent init --local` writes into the repository.
 - Whether every `testID` shows in the Android tree. A parent marked as one accessible element can merge its children.
@@ -91,3 +91,11 @@ Pass `--device <UDID>` when more than one simulator is booted.
 - The live `await-ui-element` also misses `event-card-<id>` on iOS: the card is a container. Prove a card live with `native-find-views`; the runner finds it.
 - Android fades the scroll indicator of a list after its first layout. `await: { idle: true }` then passes with the warning "a small part of it was still changing".
   The Event list sets `persistentScrollbar`, so the indicator does not fade. Keep that prop.
+
+## 9. Verified in #9
+
+- A test can read the system share sheet on iOS and on Android, but only through the accessibility tree.
+  On iOS `await:` and `assert:` read the view hierarchy of the app, and the sheet is not in it. Keep the check as a raw `tool: await-ui-element` step.
+- The sheet shows the shared message, so `selector: { text: timeleft://event/<id> }` proves both the sheet and the link. A wrong link fails the step on both platforms.
+- Dismiss the sheet inside the test: `tap: { id: PopoverDismissRegion }` on iOS, `tool: button` with `back` on Android.
+- The other sheet content (app names, "Copy") follows the device language and the installed apps. Do not gate on it.

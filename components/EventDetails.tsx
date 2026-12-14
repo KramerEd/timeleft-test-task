@@ -1,6 +1,7 @@
 import { StyleSheet } from 'react-native';
 
 import { AvailabilityBar } from '@/components/AvailabilityBar';
+import { ShareButton } from '@/components/ShareButton';
 import { Text } from '@/components/Themed';
 import { availabilityLabel, bookedLabel, type Event } from '@/domain/events';
 import { formatEventTime } from '@/domain/eventTime';
@@ -27,6 +28,7 @@ export function EventDetails({ event }: { event: Event }) {
       <AvailabilityBar event={event} testID="event-bar" />
       {booked && <Text testID="event-booked">{booked}</Text>}
       {seats && <Text testID="event-availability">{seats}</Text>}
+      <ShareButton event={event} />
     </>
   );
 }
