@@ -1,7 +1,8 @@
 import { normalise } from './events';
 import { search } from './search';
 
-// evt_777, evt_536 and evt_845 are copied from the Feed (2026-12-14). The other records have made-up ids, with an Event type, a Zone and a City from the Feed.
+// evt_777, evt_536 and evt_845 are copied from the Feed (2026-12-14). The other records are made up: their ids are not `evt_<number>`,
+// so the Feed cannot have them. Each pairs an Event type, a Zone and a City that the Feed has.
 const NOW = Date.parse('2026-12-14T12:00:00Z');
 const france = { id: 1, name: 'France' };
 const paris = { id: 1, name: 'Paris', country: france };

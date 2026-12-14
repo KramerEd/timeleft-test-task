@@ -1,5 +1,6 @@
 import { shareMessage } from './shareMessage';
 
+// evt_777, evt_530 and evt_280 have the values of the Feed (2026-12-14). The Incomplete Event is made up.
 describe('shareMessage: what the user sends to a friend', () => {
   test('a complete Event gives Event type, Zone, City and Event time, then the link', () => {
     // evt_777
@@ -11,8 +12,8 @@ describe('shareMessage: what the user sends to a friend', () => {
 
   test('an Incomplete Event gives the placeholders of the Event card and still has the link', () => {
     const event = { type: 'Other', zone: null, city: null, time: null };
-    expect(shareMessage(event, 'timeleft://event/evt_1')).toBe(
-      'Other · Location TBA · Date TBA\ntimeleft://event/evt_1',
+    expect(shareMessage(event, 'timeleft://event/evt_x_incomplete')).toBe(
+      'Other · Location TBA · Date TBA\ntimeleft://event/evt_x_incomplete',
     );
   });
 

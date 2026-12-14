@@ -8,7 +8,8 @@ import {
   type FeedRecord,
 } from './events';
 
-// Every record below is copied from the Feed (2026-12-14).
+// A record with an id `evt_<number>` is copied from the Feed (2026-12-14), field by field.
+// A record with an id `evt_x_...`, or with no id, is made up: the Feed has no such case.
 const NOW = Date.parse('2026-12-14T12:00:00Z');
 
 const paris = { id: 1, name: 'Paris', country: { id: 1, name: 'France' } };
