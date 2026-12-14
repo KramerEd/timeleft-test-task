@@ -39,3 +39,18 @@ Docs: https://docs.expo.dev/eas/index.md
 - If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
 - Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
 - Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
+
+## Commits
+
+The reviewer reads `git log` as the story of the work. Follow these rules for every commit.
+
+- Commit one ticket from `.scratch/<feature>/issues/` at a time. One ticket, one commit.
+- Before you commit, run the type check and the tests. Commit only if both pass.
+- Put tests in the same commit as the code they cover.
+- Subject: `type(scope): imperative summary`, at most 60 characters. Types: `feat`, `fix`, `test`, `docs`, `chore`, `refactor`.
+- Body: say why, not what. Name the ticket file and the requirement or data fact behind the change.
+- Commit a decision (spec, ADR) before the code that depends on it.
+- Never squash, amend a pushed commit, rebase, or change commit dates.
+- Never bundle unrelated changes. If you find a bug in earlier work, make a separate `fix:` commit.
+- Stage files by name. Never use `git add -A` or `git add .`.
+- Keep the `Co-Authored-By` trailer for AI-written commits.
