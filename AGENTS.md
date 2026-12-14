@@ -44,11 +44,13 @@ Docs: https://docs.expo.dev/eas/index.md
 
 The reviewer reads `git log` as the story of the work. Follow these rules for every commit.
 
-- Commit one ticket from `.scratch/<feature>/issues/` at a time. One ticket, one commit.
+- Tickets are GitHub issues: `gh issue list --label ready-for-agent`. Take an issue only when every issue in its "Blocked by" list is closed.
+- The files under `.scratch/<feature>/issues/` are the frozen plan. Do not update them; tick the checklist in the issue.
+- Commit one issue at a time. One issue, one commit.
 - Before you commit, run the type check and the tests. Commit only if both pass.
 - Put tests in the same commit as the code they cover.
 - Subject: `type(scope): imperative summary`, at most 60 characters. Types: `feat`, `fix`, `test`, `docs`, `chore`, `refactor`.
-- Body: say why, not what. Name the ticket file and the requirement or data fact behind the change.
+- Body: say why, not what. Name the issue (`#6`) and the requirement or data fact behind the change. Close the issue when its commit is pushed.
 - Commit a decision (spec, ADR) before the code that depends on it.
 - Never squash, amend a pushed commit, rebase, or change commit dates.
 - Never bundle unrelated changes. If you find a bug in earlier work, make a separate `fix:` commit.
