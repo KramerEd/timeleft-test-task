@@ -95,9 +95,18 @@ test('redactLine removes encoded files in every shape, and several in one result
   assert.match(out, /saved\\n\[image removed\]\\ndone/);
 });
 
-test('redactLine removes the signature of a thinking block and keeps the thought', () => {
-  const line = redactLine(assistant([{ type: 'thinking', thinking: 'The list is slow.', signature: BLOB }]), patterns);
-  assert.deepEqual(line.message.content[0], { type: 'thinking', thinking: 'The list is slow.', signature: '[signature removed]' });
+test('redactLine removes thinking and keeps the rest of the turn', () => {
+  const thought = { type: 'thinking', thinking: 'The list is slow.', signature: BLOB };
+  const line = redactLine(assistant([thought, { type: 'text', text: 'I will profile the list.' }]), patterns);
+  assert.deepEqual(line.message.content, [{ type: 'text', text: 'I will profile the list.' }]);
+  // A turn that held only thinking has nothing left to show.
+  assert.equal(redactLine(assistant([thought]), patterns), null);
+  assert.equal(redactLine(assistant([{ type: 'redacted_thinking', data: BLOB }]), patterns), null);
+});
+
+test('redactLine removes the hardware id of a physical device and keeps a simulator id', () => {
+  const out = clean(user([{ type: 'tool_result', content: 'device 0000' + '8130-000A1B2C3D4E5F60, simulator 6255C9C0-A574-489B-BABA-4A40DACFCC34' }]));
+  assert.ok(out.includes('device [device id removed], simulator 6255C9C0-A574-489B-BABA-4A40DACFCC34'), out);
 });
 
 test('redactLine removes tokens and private keys', () => {
