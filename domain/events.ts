@@ -84,6 +84,12 @@ export function availabilityLabel(event: Pick<Event, 'status' | 'availability'>)
   return event.availability === 1 ? '1 seat left' : `${event.availability} seats left`;
 }
 
+/** Booked and Capacity for the Event screen, as far as the Feed gives them. `null` when it gives neither. */
+export function bookedLabel({ booked, capacity }: Pick<Event, 'booked' | 'capacity'>): string | null {
+  if (booked === null) return capacity === null ? null : `Capacity ${capacity}`;
+  return capacity === null ? `${booked} booked` : `${booked} of ${capacity} booked`;
+}
+
 /** Sort order "Soonest": Event time, then id. An Event with no Event time goes last. */
 export function soonestFirst(a: Event, b: Event): number {
   if (a.time !== b.time) return (a.time ?? Infinity) - (b.time ?? Infinity);

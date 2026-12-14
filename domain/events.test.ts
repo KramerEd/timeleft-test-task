@@ -1,4 +1,4 @@
-import { availability, availabilityLabel, normalise, soonestFirst, type FeedRecord } from './events';
+import { availability, availabilityLabel, bookedLabel, normalise, soonestFirst, type FeedRecord } from './events';
 
 // Every record below is copied from the Feed (2026-12-14).
 const NOW = Date.parse('2026-12-14T12:00:00Z');
@@ -132,4 +132,11 @@ test('availabilityLabel names the Status first, then the seats', () => {
   expect(availabilityLabel({ status: 'live', availability: 6 })).toBe('6 seats left');
   expect(availabilityLabel({ status: 'upcoming', availability: 1 })).toBe('1 seat left');
   expect(availabilityLabel({ status: 'upcoming', availability: null })).toBeNull();
+});
+
+test('bookedLabel shows the numbers the Feed gives, and nothing in place of a missing one', () => {
+  expect(bookedLabel({ booked: 6, capacity: 12 })).toBe('6 of 12 booked');
+  expect(bookedLabel({ booked: 14, capacity: null })).toBe('14 booked');
+  expect(bookedLabel({ booked: null, capacity: 12 })).toBe('Capacity 12');
+  expect(bookedLabel({ booked: null, capacity: null })).toBeNull();
 });

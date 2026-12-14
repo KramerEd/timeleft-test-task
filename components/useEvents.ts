@@ -12,7 +12,19 @@ async function fetchEvents(): Promise<Event[]> {
   return normalise(feed, Date.now()).sort(soonestFirst);
 }
 
+const eventsQuery = { queryKey: ['events'], queryFn: fetchEvents };
+
 /** All Events of the Feed, soonest first. One cache entry for every screen. */
 export function useEvents() {
-  return useQuery({ queryKey: ['events'], queryFn: fetchEvents });
+  return useQuery(eventsQuery);
+}
+
+/** One Event, from the cache entry of `useEvents`. `data` is `undefined` for an unknown id. */
+export function useEvent(id: string) {
+  return useQuery({
+    ...eventsQuery,
+    // A loaded Feed stays as it is: opening an Event must not refetch the list behind it.
+    staleTime: Infinity,
+    select: (events) => events.find((event) => event.id === id),
+  });
 }

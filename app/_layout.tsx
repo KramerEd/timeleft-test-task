@@ -18,7 +18,9 @@ export default function RootLayout() {
     <QueryClientProvider client={queryClient}>
       <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
         <Stack>
-          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+          {/* The title is what a screen reader says for the Back button of the Event screen. */}
+          <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'Events' }} />
+          <Stack.Screen name="event/[id]" options={{ title: 'Event', headerBackButtonDisplayMode: 'minimal' }} />
         </Stack>
       </ThemeProvider>
     </QueryClientProvider>

@@ -1,0 +1,24 @@
+version: 2
+steps:
+  - echo: 'Start state: the app is installed. Launch it, expect the Events screen with event-card-evt_777 (run, Le Marais, Paris) first'
+  - launch: com.kramered.timeleft
+  - await: { visible: { id: events-screen }, timeout: 15000 }
+  - await: { visible: { id: event-card-evt_777 }, timeout: 15000 }
+  - await: { idle: true }
+  - echo: 'On the Events screen. Tap event-card-evt_777; expect the Event screen with "Paris" in event-location'
+  - tap: { id: event-card-evt_777 }
+  - await: { visible: { id: event-screen } }
+  - await: { idle: true }
+  - assert: { text: { in: { id: event-location }, contains: Paris } }
+  - echo: 'On the Event screen. Go back (header button on iOS, system Back on Android); expect the Events screen with event-card-evt_777'
+  - when: { platform: ios }
+    steps:
+      - tap: { id: BackButton }
+  - when: { platform: android }
+    steps:
+      - tool: button
+        args: { button: back }
+  - await: { hidden: { id: event-screen } }
+  - await: { visible: { id: events-screen } }
+  - await: { idle: true }
+  - assert: { visible: { id: event-card-evt_777 } }
