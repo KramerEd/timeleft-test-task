@@ -1,5 +1,5 @@
-import { FlashList } from '@shopify/flash-list';
-import { useState } from 'react';
+import { FlashList, type FlashListRef } from '@shopify/flash-list';
+import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Button, StyleSheet } from 'react-native';
 
 import { EventCard } from '@/components/EventCard';
@@ -9,6 +9,7 @@ import { StatusChips } from '@/components/StatusChips';
 import { Text, View } from '@/components/Themed';
 import { useEvents } from '@/components/useEvents';
 import { activeCount, NO_FILTERS, sorted, withFilters } from '@/domain/filters';
+import type { Event } from '@/domain/events';
 import { search } from '@/domain/search';
 import { summarise, withStatus, type StatusFilter } from '@/domain/summary';
 
@@ -17,6 +18,12 @@ export function EventList() {
   const [selected, setSelected] = useState<StatusFilter>('upcoming');
   const [query, setQuery] = useState('');
   const [filters, setFilters] = useState(NO_FILTERS);
+  const list = useRef<FlashListRef<Event>>(null);
+
+  // A new selection, search, filter or sort order starts at the top. A scroll, not a `key`: a key rebuilds every card on each keystroke (#37).
+  useEffect(() => {
+    list.current?.scrollToTop();
+  }, [selected, query, filters]);
 
   if (isPending) {
     return (
@@ -43,8 +50,9 @@ export function EventList() {
       <StatusChips summary={summarise(narrowed)} selected={selected} onSelect={setSelected} />
       <FilterSheet events={data} value={filters} onChange={setFilters} />
       <FlashList
-        // A new selection, search, filter or sort order starts at the top. Without the key FlashList holds the visible card in place, so "All" opens in the middle of the list.
-        key={JSON.stringify([selected, query, filters])}
+        ref={list}
+        // By default FlashList holds the visible card in place when the data changes, so "All" would open in the middle of the list.
+        maintainVisibleContentPosition={{ disabled: true }}
         data={shown}
         refreshing={isRefetching}
         onRefresh={() => refetch()}
