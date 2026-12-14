@@ -1,10 +1,13 @@
 version: 2
 steps:
-  - echo: 'Start state: the app is installed. Launch it, expect the Events screen with event-card-evt_777 (run, Le Marais, Paris)'
+  - echo: 'Start state: the app is installed. Launch it and expect the Events screen with the Summary row, "Upcoming" selected'
   - launch: com.kramered.timeleft
   - await: { visible: { id: events-screen }, timeout: 15000 }
-  - await: { visible: { id: event-card-evt_777 }, timeout: 15000 }
+  - await: { visible: { id: status-chip-all }, timeout: 15000 }
   - await: { idle: true }
+  - echo: 'Tap the chip "All": event-card-evt_777 (past, the earliest Event) is the first card'
+  - tap: { id: status-chip-all }
+  - await: { visible: { id: event-card-evt_777 } }
   - echo: 'On the Events screen. Tap event-card-evt_777; expect the Event screen with share-button'
   - tap: { id: event-card-evt_777 }
   - await: { visible: { id: event-screen } }

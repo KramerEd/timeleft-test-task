@@ -105,10 +105,17 @@ Pass `--device <UDID>` when more than one simulator is booted.
 - `qa-events-refresh` cannot prove that new data arrived. The Feed is static, so the list is the same before and after the pull.
   The test proves only that the pull leaves the list in place and that `events-error` does not replace it.
   It does not prove that a request went out: it would also pass with no refresh handler. The refresh indicator was checked by eye on both platforms.
-- The test does not tap `status-chip-all`. The chip arrives with #5, which re-records the test.
 - The test checks `events-error` as `hidden` without a `visible` check first. The happy path never shows that id, so a typo in it would also pass.
 - No test covers a failed refresh; a test cannot break the network. A failed refresh keeps the list and shows `events-refresh-error` above the first card.
   It was forced by hand on both platforms, with a fetch that throws.
 - A failed load or refresh shows its message after about 7 seconds. TanStack Query retries a failed fetch three times first.
 - `swipe: { from: { id: event-card-evt_777 }, direction: down }` starts the system refresh indicator on iOS and on Android.
 - On Android the live `await-ui-element` also misses the container ids `events-screen` and `event-card-<id>`. The test runner finds them.
+
+## 11. Verified in #33
+
+- Every test now taps `status-chip-all` after launch: wait for `events-screen`, wait for `status-chip-all`, wait for idle, tap, then wait for the card.
+  The app starts on "Upcoming", so a test that gates on the past Event `evt_777` fails without the tap.
+- The recorder kept raw coordinates for a tap on `status-chip-all` on iOS ("selector resolves to a different element"). Write the step as `tap: { id: status-chip-all }`; the runner finds the id on both platforms.
+- A past Event has no `event-availability` on the Event screen. Check `event-booked` there.
+- To see a refresh change the data, replace `fetch` from the debugger (`debugger-evaluate`) with one that edits the Feed. No saved test does this.

@@ -1,8 +1,11 @@
 version: 2
 steps:
-  - echo: 'Start state: the app is installed. Launch it, expect the Events screen with event-card-evt_777 first, and its Event time "Wed 1 Jan 2025, 07:00" (Feed: 2025-01-01T07:00:00Z) on any device zone'
+  - echo: 'Start state: the app is installed. Launch it and expect the Events screen with the Summary row, "Upcoming" selected'
   - launch: com.kramered.timeleft
   - await: { visible: { id: events-screen }, timeout: 15000 }
-  - await: { visible: { id: event-card-evt_777-date }, timeout: 15000 }
+  - await: { visible: { id: status-chip-all }, timeout: 15000 }
   - await: { idle: true }
+  - echo: 'Tap the chip "All": event-card-evt_777 (past, the earliest Event) is the first card; its Event time reads "Wed 1 Jan 2025, 07:00" (Feed: 2025-01-01T07:00:00Z) on any device zone'
+  - tap: { id: status-chip-all }
+  - await: { visible: { id: event-card-evt_777-date } }
   - assert: { text: { in: { id: event-card-evt_777-date }, equals: "Wed 1 Jan 2025, 07:00" } }

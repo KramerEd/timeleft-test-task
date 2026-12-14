@@ -70,3 +70,46 @@ Both checks fail without the rule, so the selectors are real. Now Android twice,
 - `Bash` {"command":"lsof -ti tcp:8081 | xargs -r kill; sleep 1; /bin/rmdir /private/tmp/claude-501/-Users-[redacted]-orca-workspaces-timeleft-test-task-megrim/ebcc5382-
 
 - `Bash` {"command":"npm test 2>&1 | grep -E \"Tests:|Suites:\" && npx tsc --noEmit && npx expo lint; echo \"lint exit $?\"; node scripts/export-ai-history.mjs; echo \"e
+
+- `Bash` {"command":"git add .argent/e2e/qa-event-detail.yaml .argent/e2e/qa-events-availability.yaml components/AvailabilityBar.tsx domain/events.test.ts domain/events.
+
+- `Bash` {"command":"S=6103fa5 && B=https://github.com/KramerEd/timeleft-test-task/blob/$(git rev-parse HEAD) && cat > /private/tmp/claude-501/-Users-[redacted]-orca-wor
+
+- `Bash` {"command":"gh issue view 28 --json body -q .body | sed 's/^- \\[ \\]/- [x]/' > /private/tmp/claude-501/-Users-[redacted]-orca-workspaces-timeleft-test-task-meg
+
+- `mcp__savvy-progress__step` {"done":7,"total":7,"note":"Done"}
+
+Issue #28 is done: pull request #31, https://github.com/KramerEd/timeleft-test-task/pull/31, base `KramerEd/issue-8-open-event`, body starts with `Stacked on #25` and ends with `Closes #28`.
+
+**Commits**
+- `17ba634` `docs(spec): drop the fill bar on past and cancelled Events` — the Event card line and the Event screen line of `.scratch/event-discovery/spec.md`.
+- `6103fa5` `fix(events): hide the fill bar on past and cancelled Events` — code, Jest test, Argent tests, evidence screenshots, AI history export (39 transcripts, exit 0).
+
+**What changed**
+- `domain/events.ts` exports a new pure rule, `showsFillBar({ status, availability })`, written test-first.
+- `components/AvailabilityBar.tsx` uses the rule, so the card and the Event screen both follow it.
+- `components/EventCard.tsx` and `components/EventDetails.tsx` have no diff, so #27 and #30 do not conflict with this pull request in code.
+
+**Results**
+- Jest: 3 suites, 28 tests passed. Type check and lint are clean.
+- `qa-events-availability` (6 steps) and `qa-event-detail` (17 steps): PASS twice on iOS and twice on Android.
+- With the rule switched off, both tests failed on iOS at the new hidden step, so the hidden checks are real.
+- `qa-app-launch`, `qa-events-browse`, `qa-events-time`: PASS once per platform.
+- The checklist of issue #28 is ticked.
+
+**Decisions the owner should know**
+- No existing step gated on a bar of `evt_777`, so I re-recorded nothing. I added the new steps by hand; they ran live in every pass.
+- I skipped the `mattpocock-skills:code-review` run and wrote the body without the `mattpocock-skills:pr` skill, from the body of #25. The logic is one line, and I read the diff by hand. Say so if you want the review run.
+- The Android emulator was not running when I took the lock. I booted `Pixel_8_API_36` again and ran `adb reverse`.
+
+**Conflict with #30 (named in Merge Danger)**
+- `qa-event-detail` now asserts that `event-availability` is visible on the Event screen of `evt_777`. After #30, a past Event has no `event-availability`, so that step must become `event-booked`.
+- Both pull requests edit `.argent/e2e/qa-event-detail.yaml`.
+
+**Not verified**
+- An upcoming Event keeping its bar on a device: only Jest covers it, because the first screen shows past Events only.
+- A cancelled Event on a device.
+- VoiceOver or TalkBack reading a card aloud: the "label read once" criterion holds only by construction, because the bar was the second carrier of the label.
+
+**Lock**
+I stopped my Metro and released the lock. A sibling holds `device2.lock` now.

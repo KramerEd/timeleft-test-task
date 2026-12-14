@@ -94,3 +94,75 @@ Your specifics:
 - `Write` {"file_path":"/private/tmp/claude-501/-Users-[redacted]-orca-workspaces-timeleft-test-task-megrim/ebcc5382-920c-430c-863b-f6ad4d01d48d/scratchpad/issue3-run.sh"
 
 - `Bash` {"command":"argent e2e check qa-events-time; echo \"check=$?\"; zsh /private/tmp/claude-501/-Users-[redacted]-orca-workspaces-timeleft-test-task-megrim/ebcc5382
+
+Meanwhile I load the PR skill.
+
+- `Skill` {"skill":"mattpocock-skills:pr"}
+
+- `Bash` {"command":"cat /private/tmp/claude-501/-Users-[redacted]-orca-workspaces-timeleft-test-task-megrim/ebcc5382-920c-430c-863b-f6ad4d01d48d/tasks/b8q1ig32t.output;
+
+- `Bash` {"command":"pkill -f issue3-run.sh; pkill -f \"agent-afb9db648d57fe05c/node_modules/.bin/expo start\"; sleep 1; S=/private/tmp/claude-501/-Users-[redacted]-orca
+
+- `Write` {"file_path":"/private/tmp/claude-501/-Users-[redacted]-orca-workspaces-timeleft-test-task-megrim/ebcc5382-920c-430c-863b-f6ad4d01d48d/scratchpad/issue3-run.sh"
+
+- `Bash` {"command":"zsh /private/tmp/claude-501/-Users-[redacted]-orca-workspaces-timeleft-test-task-megrim/ebcc5382-920c-430c-863b-f6ad4d01d48d/scratchpad/issue3-run.s
+
+- `Skill` {"skill":"mattpocock-skills:code-review","args":"since origin/KramerEd/issue-2-browse (working tree changes for issue #3)"}
+
+- `Agent` {"description":"Standards review issue 3","subagent_type":"general-purpose","run_in_background":false,"prompt":"Read-only code review, Standards axis. Do not ed
+
+- `Agent` {"description":"Spec review issue 3","subagent_type":"general-purpose","run_in_background":false,"prompt":"Read-only code review, Spec axis. Do not edit files, 
+
+- `Bash` {"command":"cat /private/tmp/claude-501/-Users-[redacted]-orca-workspaces-timeleft-test-task-megrim/ebcc5382-920c-430c-863b-f6ad4d01d48d/tasks/brqufkeyr.output"
+
+- `Bash` {"command":"sed -i '' 's/device zone/device time zone/' domain/eventTime.ts domain/eventTime.test.ts && grep -n \"time zone\" domain/eventTime*.ts; ls .scratch/
+
+- `Bash` {"command":"S=/private/tmp/claude-501/-Users-[redacted]-orca-workspaces-timeleft-test-task-megrim/ebcc5382-920c-430c-863b-f6ad4d01d48d/scratchpad && cp $S/issue
+
+- `Read` {"file_path":"/private/tmp/claude-501/-Users-[redacted]-orca-workspaces-timeleft-test-task-megrim/ebcc5382-920c-430c-863b-f6ad4d01d48d/scratchpad/issue-3-ios.pn
+
+- `Bash` {"command":"git add components/EventCard.tsx package.json domain/eventTime.ts domain/eventTime.test.ts .argent/e2e/qa-events-time.yaml .scratch/event-discovery/
+
+- `Bash` {"command":"SHA=$(git rev-parse HEAD) && B=https://github.com/KramerEd/timeleft-test-task/blob/$SHA && cat > /private/tmp/claude-501/-Users-[redacted]-orca-work
+
+- `mcp__savvy-progress__step` {"done":6,"total":6,"note":"PR opened"}
+
+Issue #3 is done: pull request #22 is open, stacked on #20, and not merged.
+
+- **Pull request:** https://github.com/KramerEd/timeleft-test-task/pull/22, base `KramerEd/issue-2-browse`, ends with `Closes #3`.
+- **Commit:** `2ecd380` on `KramerEd/issue-3-event-time`, one commit, with the AI history export (exit 0).
+- **Issue checklist:** all six items ticked.
+
+## Results
+
+| Check | Result |
+|---|---|
+| `npm test` | 3 suites, 20 tests passed (7 new) |
+| `npx tsc --noEmit`, `npx expo lint` | no errors |
+| `qa-events-time` on iOS | PASS twice, 5 steps, no warning |
+| `qa-events-time` on Android | PASS twice, 5 steps, no warning |
+| `qa-app-launch`, `qa-events-browse` | PASS once each on both platforms |
+
+All Argent runs happened under the new `device2.lock`, with my Metro on 8081 before and after each run. I released the lock with `/bin/rmdir` and stopped my Metro.
+
+## Decisions the owner should know
+
+- **Time zone for Jest:** `npm test` is now `TZ=Australia/Melbourne jest`. A guard test fails when the zone is UTC, so a bare `npx jest` on a UTC machine fails.
+- **"Date TBA":** it now comes from `formatEventTime(null)`, not from the card.
+- **No `status-chip-all` tap:** the chip does not exist yet. The test relies on `evt_777` being the first card.
+- **Code review:** no hard findings. I changed "device zone" to "device time zone" in the code, because Zone is a glossary term. The YAML echo still says "device zone"; I left it so the proven passes stay valid.
+
+## Not verified
+
+- **Live recording on iOS:** the recorder's waits reported `unmet` for `events-screen` and `event-card-evt_777-date`. I did not prove the ids with `native-find-views`; the runner found them on both platforms.
+- **Fresh services:** I did not restart the Argent services before the first pass. All passes ran warm.
+- **Old lock:** my first two live recordings ran under the broken `device.lock` and overlapped with other agents. I treated them as unproven. The old `device.lock` directory still exists, owner `issue-11`.
+- **Safety hook:** it held one command of mine that contained `rm -rf "$LOCK"`. I did not retry it.
+
+## For later issues
+
+- **New files:** `domain/eventTime.ts` (export `formatEventTime(time: number | null): string`), `domain/eventTime.test.ts`, `.argent/e2e/qa-events-time.yaml`, and evidence `issue-3-ios.png` and `issue-3-android.png` in `.scratch/event-discovery/evidence/`.
+- **testID:** every card now has `event-card-<id>-date`.
+- **Conflicts:** `components/EventCard.tsx` changed by two lines (one import, the date line), which #4 also edits. `package.json` changed in the `test` script.
+- **Issue #5:** add the `status-chip-all` tap to `qa-events-time`. The test breaks once "Upcoming" is the start Status.
+- **Argent `equals`:** it ignores case.
