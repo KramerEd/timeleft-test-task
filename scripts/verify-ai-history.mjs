@@ -18,6 +18,7 @@ const TEXT_CHECKS = [
   ['injected system block', /<system-reminder>[^\n]*?<\/system-reminder>/],
   ['private key', /-----BEGIN [A-Z ]*PRIVATE KEY-----/],
   ['access token', /\b(?:gh[pousr]_[A-Za-z0-9]{36,}|github_pat_\w{40,}|sk-ant-[\w-]{20,}|sk-[A-Za-z0-9]{32,}|AKIA[0-9A-Z]{16}|xox[baprs]-[\w-]{10,}|AIza[\w-]{35})/],
+  ['device identifier', /\b0000[0-9A-F]{4}-[0-9A-F]{16}\b/i],
   ['web token', /\beyJ[\w-]{10,}\.eyJ[\w-]{10,}\.[\w-]{10,}/],
 ];
 const ENCODED = /(?:[A-Za-z0-9+/]|\\\/){200,}|[A-Za-z0-9_-]{200,}/g;
@@ -85,6 +86,7 @@ export function verify(dir) {
       const content = line.message?.content;
       if (!['user', 'assistant'].includes(line.type) || !(typeof content === 'string' || Array.isArray(content)))
         return problems.push(`${at}: not a user or assistant turn`);
+      if (content.some?.((b) => /thinking/.test(b?.type))) problems.push(`${at}: thinking block`);
       if (typeof line.timestamp !== 'string') problems.push(`${at}: no timestamp`);
       if (line.uuid && seen.has(line.uuid)) problems.push(`${at}: duplicate record id`);
       seen.add(line.uuid);
