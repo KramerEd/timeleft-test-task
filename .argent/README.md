@@ -128,3 +128,12 @@ Pass `--device <UDID>` when more than one simulator is booted.
 - The test also passes when the refresh fails: `events-empty` never leaves the screen, so the `hidden` check runs while the refresh is still in flight. The message comes after about 7 seconds.
 - The test gates on a count: Status "Live" has 0 Events in the Feed. Issue #35 asks for this. If the Feed gets a live Event, the test fails and must use another empty selection.
 - The test taps `status-chip-live` after launch, not `status-chip-all`. It gates on no card, so it does not need "All".
+
+## 13. Verified in #36
+
+- The empty state has three actions: `events-empty-clear-search`, `events-empty-clear` ("Clear filters", the id is older than the other two) and `events-empty-show-all`.
+- The recorder kept raw coordinates for the taps on `status-chip-all`, `events-empty-clear-search` and `events-empty-show-all` on iOS, and a bare `role` for the tap on `status-chip-live`. Write each step as `tap: { id: ... }`; the runner finds the ids on both platforms.
+- `qa-events-empty-actions` proves "All is selected" by its effect: `event-card-evt_777` is back and `events-empty-show-all` is gone. It does not read the selected state of the chip.
+- No saved test taps two actions in one empty state (search and filters both active). Jest covers that rule in `domain/emptyState.test.ts`.
+- The empty state sits at the top of the list, not in the centre. On iOS the keyboard covered a centred "Clear search".
+- Like `qa-events-empty-refresh`, the test gates on Status "Live" having 0 Events in the Feed.

@@ -8,8 +8,9 @@ import { SearchField } from '@/components/SearchField';
 import { StatusChips } from '@/components/StatusChips';
 import { Text, View } from '@/components/Themed';
 import { useEvents } from '@/components/useEvents';
-import { activeCount, NO_FILTERS, sorted, withFilters } from '@/domain/filters';
+import { emptyState, type EmptyAction } from '@/domain/emptyState';
 import type { Event } from '@/domain/events';
+import { NO_FILTERS, sorted, withFilters } from '@/domain/filters';
 import { search } from '@/domain/search';
 import { summarise, withStatus, type StatusFilter } from '@/domain/summary';
 
@@ -44,6 +45,12 @@ export function EventList() {
   // The Summary follows the search, the Event type and the City, but not the selected Status.
   const narrowed = withFilters(search(data, query), filters);
   const shown = sorted(withStatus(narrowed, selected), filters.sort);
+  const empty = emptyState(query, filters, selected, narrowed.length);
+  const act: Record<EmptyAction, () => void> = {
+    'clear-search': () => setQuery(''),
+    'clear-filters': () => setFilters(NO_FILTERS),
+    'show-all': () => setSelected('all'),
+  };
   return (
     <>
       <SearchField value={query} onChange={setQuery} />
@@ -59,14 +66,14 @@ export function EventList() {
         ListHeaderComponent={isRefetchError ? <RefreshError /> : null}
         // The empty state lives in the list, so a pull and the refresh message still work with no Events.
         ListEmptyComponent={
-          <View testID="events-empty" style={styles.state}>
-            <Text>No Events.</Text>
-            {activeCount(filters) > 0 && (
-              <Button testID="events-empty-clear" title="Clear filters" onPress={() => setFilters(NO_FILTERS)} />
-            )}
+          <View testID="events-empty" style={styles.empty}>
+            <Text style={styles.cause}>{empty.text}</Text>
+            {empty.actions.map((action) => (
+              <Button key={action} {...EMPTY_ACTIONS[action]} onPress={act[action]} />
+            ))}
           </View>
         }
-        // Lets the empty state fill the list and stay centred.
+        // Lets the empty state fill the list, so a pull works on the whole area.
         contentContainerStyle={styles.content}
         // Android fades the scroll indicator after the first layout; an Argent idle wait reads the fade as a loading screen.
         persistentScrollbar
@@ -80,6 +87,13 @@ export function EventList() {
   );
 }
 
+// `events-empty-clear` is older than the other two ids; issue #36 keeps it.
+const EMPTY_ACTIONS: Record<EmptyAction, { testID: string; title: string }> = {
+  'clear-search': { testID: 'events-empty-clear-search', title: 'Clear search' },
+  'clear-filters': { testID: 'events-empty-clear', title: 'Clear filters' },
+  'show-all': { testID: 'events-empty-show-all', title: 'Show all' },
+};
+
 function RefreshError() {
   return (
     <Text testID="events-refresh-error" accessibilityRole="alert" style={styles.refreshError}>
@@ -90,6 +104,9 @@ function RefreshError() {
 
 const styles = StyleSheet.create({
   state: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12 },
+  // At the top, not centred: the keyboard covers the centre of the list while the user types a search.
+  empty: { flex: 1, alignItems: 'center', gap: 12, paddingTop: 48, paddingHorizontal: 24 },
+  cause: { textAlign: 'center' },
   content: { flexGrow: 1 },
   refreshError: { padding: 12, textAlign: 'center' },
 });
