@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Platform, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { DayHeader } from '@/components/DayHeader';
 import { EventCard } from '@/components/EventCard';
 import { FilterSheet } from '@/components/FilterSheet';
 import { FILTERS_BUTTON_ROOM, FiltersButton } from '@/components/FiltersButton';
@@ -15,7 +16,9 @@ import { TextButton } from '@/components/TextButton';
 import { space, useColors } from '@/constants/theme';
 import { useEvents } from '@/components/useEvents';
 import { emptyState, type EmptyAction } from '@/domain/emptyState';
+import { withDayHeaders, type DayHeader as Day } from '@/domain/days';
 import type { Event } from '@/domain/events';
+import { wallClockNow } from '@/domain/eventTime';
 import { activeCount, NO_FILTERS, sorted, withFilters } from '@/domain/filters';
 import { search } from '@/domain/search';
 import { summarise, withStatus, type StatusFilter } from '@/domain/summary';
@@ -26,7 +29,7 @@ export function EventList() {
   const [query, setQuery] = useState('');
   const [filters, setFilters] = useState(NO_FILTERS);
   const [filtersOpen, setFiltersOpen] = useState(false);
-  const list = useRef<FlashListRef<Event>>(null);
+  const list = useRef<FlashListRef<Event | Day>>(null);
   const colors = useColors();
 
   // On iOS the list lies under the native header, so the blur of the header has content to work on.
@@ -68,6 +71,9 @@ export function EventList() {
   // The Summary follows the search, the Event type and the City, but not the selected Status.
   const narrowed = withFilters(search(data, query), filters);
   const shown = sorted(withStatus(narrowed, selected), filters.sort);
+  // "Most seats left" mixes the days, so that order has no day headers and each row shows its own date.
+  const byDay = filters.sort !== 'seats';
+  const rows = byDay ? withDayHeaders(shown, wallClockNow()) : shown;
   const empty = emptyState(query, filters, selected, narrowed.length);
   const act: Record<EmptyAction, () => void> = {
     'clear-search': () => setQuery(''),
@@ -84,7 +90,13 @@ export function EventList() {
         progressViewOffset={under}
         // By default FlashList holds the visible card in place when the data changes, so "All" would open in the middle of the list.
         maintainVisibleContentPosition={{ disabled: true }}
-        data={shown}
+        data={rows}
+        getItemType={(row) => ('day' in row ? 'day' : 'event')}
+        stickyHeaderIndices={byDay ? rows.flatMap((row, index) => ('day' in row ? [index] : [])) : undefined}
+        // A day header sticks below the native header. FlashList adds a margin of the same height above the first row;
+        // the list header takes it back, because the room for the native header is the padding of the content.
+        stickyHeaderConfig={{ offset: under }}
+        ListHeaderComponentStyle={{ marginBottom: -under }}
         refreshing={isRefetching}
         onRefresh={() => refetch()}
         ListHeaderComponent={
@@ -110,8 +122,8 @@ export function EventList() {
         // A drag hides the keyboard, so it does not cover the cards.
         keyboardDismissMode="on-drag"
         keyboardShouldPersistTaps="handled"
-        keyExtractor={(event) => event.id}
-        renderItem={({ item }) => <EventCard event={item} />}
+        keyExtractor={(row) => ('day' in row ? row.day : row.id)}
+        renderItem={({ item }) => ('day' in item ? <DayHeader day={item} /> : <EventCard event={item} dated={!byDay} />)}
       />
       <FiltersButton count={activeCount(filters)} bottom={buttonBottom} onPress={() => setFiltersOpen(true)} />
       <FilterSheet events={data} value={filters} onChange={setFilters} open={filtersOpen} onClose={() => setFiltersOpen(false)} />

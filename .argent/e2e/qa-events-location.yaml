@@ -8,11 +8,11 @@ steps:
   - echo: 'Tap the chip "All": event-card-evt_777 (past, the earliest Event) is the first card'
   - tap: { id: status-chip-all }
   - await: { visible: { id: event-card-evt_777 } }
-  - echo: 'Type "malasana drink": evt_530 has the Zone Malasaña and no City; its card shows the Zone alone, not "Location TBA"'
+  - echo: 'Type "malasana drink": evt_530 has the Zone Malasaña and no City; its card reads "Drink in Malasaña", not "Location TBA"'
   - type: { into: { id: search-input }, text: malasana drink, submit: false }
   - await: { hidden: { id: event-card-evt_777 } }
   - scroll-to: { target: { id: event-card-evt_530 } }
-  - assert: { text: { in: { id: event-card-evt_530-location }, equals: Malasaña } }
+  - assert: { text: { in: { id: event-card-evt_530-location }, equals: Drink in Malasaña } }
   - echo: 'Open timeleft://event/evt_280: it has the City Paris and no Zone name; the Event screen shows City and Country'
   - tool: open-url
     args:
