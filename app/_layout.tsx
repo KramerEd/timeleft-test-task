@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import 'react-native-reanimated';
 
+import { Intro } from '@/components/Intro';
 import { useColorScheme } from '@/components/useColorScheme';
 
 export {
@@ -25,6 +26,7 @@ export default function RootLayout() {
           <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'Events' }} />
           <Stack.Screen name="event/[id]" options={{ title: 'Event', headerBackButtonDisplayMode: 'minimal' }} />
         </Stack>
+        <Intro />
       </ThemeProvider>
     </QueryClientProvider>
   );

@@ -1,6 +1,7 @@
 version: 2
 steps:
-  - echo: "Start state: the app is installed. Launch it and expect the Events screen"
+  - echo: "Start state: the app is installed. Launch it; expect the Events screen, and the intro gone"
   - launch: com.kramered.timeleft
   - await: { visible: { id: events-screen }, timeout: 15000 }
+  - await: { hidden: { id: intro }, timeout: 5000 }
   - await: { idle: true }
