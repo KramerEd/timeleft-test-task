@@ -49,8 +49,8 @@ argent e2e run .argent/e2e --platform android
 | User story | Where |
 |---|---|
 | Browse Events | One "Events" screen, a virtualised list (FlashList) |
-| Filter and sort | Filter sheet: Event type, City, three sort orders |
-| Search | Search field; ignores case, accents and one wrong letter |
+| Filter and sort | Filter sheet: Event type, City, three sort orders. "Most seats left" ranks seats a user can book |
+| Search | Search field; ignores case, accents, apostrophes and one wrong letter |
 | Availability at a glance | Fill bar and "N seats left" or "Full" on each card |
 | Open an Event | Event screen with all details |
 | Event time | One fixed format, for example "Thu 31 Dec 2026, 23:30" |
@@ -85,13 +85,13 @@ No state library, no UI kit and no date library. Search, Status and filters are 
 
 **Status comes from the server, with one correction.** An `upcoming` Event whose Event time has passed shows as `past`. The Feed has 28 such records today. Without the correction they are the first cards a user sees. Every other Status stays as the server says. The client never derives `live`.
 
-**Event time is wall-clock time in the City.** The Feed marks times as UTC, but a dinner is at 19:00 in every City. So the app formats the time in UTC and shows `19:00Z` as 19:00 on any device. Cost: if the times are real UTC, every time is wrong by the City's offset.
+**Event time is wall-clock time in the City.** The Feed marks times as UTC, but a dinner is at 19:00 in every City. So the app formats the time in UTC and shows `19:00Z` as 19:00 on any device. The Status rule compares it with the wall clock of the device, so a 19:00 dinner is past at 19:00 for a user in that City. Cost: for an Event in another City the Status is wrong by the difference between the two time zones, and if the times are real UTC, every time is wrong by the City's offset.
 
-**Incomplete Events stay visible.** A record with no Event time, Zone or seat numbers still shows, with "Date TBA" or "Location TBA" and no fill bar. A hidden Event is a worse fault than a placeholder.
+**Incomplete Events stay visible.** A record with no Event time, Zone or seat numbers still shows, with "Date TBA" or "Location TBA" and no fill bar. A record with only a Zone or only a City shows that part. A hidden Event is a worse fault than a placeholder.
 
-**The duplicate id.** `evt_219` is in the Feed twice. The app keeps the first record. A duplicate id would also break the list keys and the Event link.
+**The duplicate id.** `evt_219` is in the Feed twice. The two records are different Events. The app keeps the first, so the second is hidden and the winner follows the order of the Feed. A duplicate id would also break the list keys and the Event link, and the app cannot invent an id that the server would resolve.
 
-**Hand-written search.** The search folds case and accents, splits the query into words and allows one wrong letter in a word of 4 or more letters. It is about 40 lines. A fuzzy-search library would rank better but adds a dependency and a tuning job for three short fields.
+**Hand-written search.** The search folds case, accents and apostrophes, splits the query into words, matches each against the start of a word, and allows one wrong letter or one swap in a word of 4 or more letters. It is about 50 lines. A fuzzy-search library would rank better but adds a dependency and a tuning job for three short fields.
 
 **All filtering on the client.** The Feed is one response with no pagination, so search, filter, sort and Summary run in memory. This does not scale past a few thousand Events.
 

@@ -20,7 +20,7 @@ _Avoid_: district, neighbourhood, location
 The city a Zone belongs to. Each City is in one Country.
 
 **Event time**:
-The date and time of an Event on a wall clock in its City.
+The date and time of an Event on a wall clock in its City. It has no time zone: the app compares it with the wall clock of the device.
 _Avoid_: local time (it can also mean the time on the user's device)
 
 **Status**:
@@ -50,5 +50,5 @@ The complete list of Events that the server returns in one response.
 _Avoid_: API data, payload
 
 **Incomplete Event**:
-An Event whose Feed record lacks an Event time, a Zone, a City or seat numbers. It stays visible with a placeholder.
+An Event whose Feed record lacks an Event time, a Zone, a City or seat numbers. It stays visible: the app shows what the Feed gives and a placeholder for the rest.
 _Avoid_: broken record, invalid event
