@@ -4,6 +4,16 @@ A React Native + Expo app for the Timeleft mobile frontend test. A user browses 
 
 Terms in capitals (Event, Feed, Zone, Status, Availability, Summary) come from [`GLOSSARY.md`](GLOSSARY.md). The full plan is in [the spec](.scratch/event-discovery/spec.md).
 
+## Demo
+
+Both recordings show one path: scroll the list, search "paris", switch the Status, filter by Event type and City, sort by seats left, open an Event and share it.
+
+| iOS | Android |
+| --- | --- |
+| ![The demo on an iOS simulator](docs/demo/ios.gif) | ![The demo on an Android emulator](docs/demo/android.gif) |
+
+Full quality: [`docs/demo/ios.mp4`](docs/demo/ios.mp4), [`docs/demo/android.mp4`](docs/demo/android.mp4).
+
 ## Run the project
 
 The app is a native build made with Expo CNG. **It does not run in Expo Go**, because the intro uses React Native Skia.
