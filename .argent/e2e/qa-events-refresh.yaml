@@ -1,6 +1,6 @@
 version: 2
 steps:
-  - echo: "Start state: the app is installed. Launch it, tap the chip All, expect event-card-evt_777, pull the list down, expect the same list and no events-error"
+  - echo: "Start state: the app is installed. Launch it, tap the chip All, expect event-card-evt_777, pull the list down, expect the same list and no events-refresh-error"
   - launch: com.kramered.timeleft
   - await: { visible: { id: events-screen }, timeout: 15000 }
   - await: { visible: { id: status-chip-all }, timeout: 15000 }
@@ -11,4 +11,4 @@ steps:
   - swipe: { from: { id: event-card-evt_777 }, direction: down }
   - await: { visible: { id: events-screen }, timeout: 15000 }
   - await: { visible: { id: event-card-evt_777 }, timeout: 15000 }
-  - assert: { hidden: { id: events-error } }
+  - assert: { hidden: { id: events-refresh-error } }

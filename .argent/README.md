@@ -24,7 +24,7 @@ A test can only be as stable as the ids the app gives it.
 3. Give each list row `testID="event-card-<event id>"`. Give its parts ids too: `event-card-<id>-availability`, `event-card-<id>-date`.
 4. Give each state its own id: `events-loading`, `events-error`, `events-empty`.
 5. Put `testID`s in the reusable components, not in the screens. One component, one id rule.
-6. The intro animation must end without input and must unmount. A Skia canvas has no accessible content, so a test cannot read it.
+6. The launch cover must end without input and must unmount. It is hidden from accessibility, so a test waits for it to leave and does not read it.
 7. Do not show values that depend on the clock ("in 3 days", "Today"). A test cannot gate on them.
 
 ## 3. Rules for tests
@@ -137,3 +137,17 @@ Pass `--device <UDID>` when more than one simulator is booted.
 - No saved test taps two actions in one empty state (search and filters both active). Jest covers that rule in `domain/emptyState.test.ts`.
 - The empty state sits at the top of the list, not in the centre. On iOS the keyboard covered a centred "Clear search".
 - Like `qa-events-empty-refresh`, the test gates on Status "Live" having 0 Events in the Feed.
+
+## 14. Verified in #58
+
+- `qa-events-location` gates on three Feed records: `evt_530` (a Zone and no City), `evt_280` (a City and no Zone name) and `evt_1147` (neither).
+- A simulator booted for the first time asks "Open in timeleft-test-task?" on the first `open-url`. Tap "Open" once by hand; the test does not answer it.
+- A new simulator takes the keyboards of the Mac. With a non-Latin keyboard first, `type:` writes other letters and the search finds nothing. Put an English keyboard first in the simulator settings.
+
+## 15. Verified in #61
+
+- Jest now proves what sections 10 and 12 could not: `__tests__/feed.test.tsx` renders the real routes with a controlled `fetch`.
+  It covers a refresh that brings new data, a failed refresh, a failed first load with its retry, an empty Feed, a `live` Event and a shared link with a failed Feed.
+- With `onRefresh` removed from the list, that Jest test fails. `qa-events-refresh` still passes; it proves only that a pull on a real device leaves the list in place.
+- `qa-events-refresh` now checks `events-refresh-error`, the id a failed refresh shows. A failed refresh never shows `events-error`.
+- The check is still `hidden` with no `visible` first: a test on a device cannot break the network. Jest sees the id `visible` in the failure case.

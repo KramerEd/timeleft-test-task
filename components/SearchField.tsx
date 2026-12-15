@@ -1,6 +1,7 @@
-import { Pressable, StyleSheet, TextInput } from 'react-native';
+import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
-import { Text, View, useThemeColor } from '@/components/Themed';
+import { Icon } from '@/components/Icon';
+import { pressed, radius, space, target, type, useColors } from '@/constants/theme';
 
 type Props = {
   value: string;
@@ -9,30 +10,31 @@ type Props = {
 
 /** The search field of the Events screen, with a clear action while it holds text. */
 export function SearchField({ value, onChange }: Props) {
-  const color = useThemeColor({}, 'text');
+  const colors = useColors();
   return (
-    <View style={styles.row}>
+    <View style={[styles.field, { backgroundColor: colors.field }]}>
+      <Icon name={{ ios: 'magnifyingglass', android: 'search', web: 'search' }} color={colors.secondary} size={18} />
       <TextInput
         testID="search-input"
-        accessibilityLabel="Search Events"
+        accessibilityLabel="Search events"
         placeholder="Search by type, zone or city"
-        placeholderTextColor="#888"
+        placeholderTextColor={colors.secondary}
+        selectionColor={colors.ink}
         value={value}
         onChangeText={onChange}
         autoCapitalize="none"
         autoCorrect={false}
         returnKeyType="search"
-        style={[styles.input, { color }]}
+        style={[styles.input, { color: colors.ink }]}
       />
       {value !== '' && (
         <Pressable
           testID="search-clear"
           accessibilityRole="button"
           accessibilityLabel="Clear search"
-          hitSlop={8}
           onPress={() => onChange('')}
-          style={styles.clear}>
-          <Text>Clear</Text>
+          style={(state) => [styles.clear, state.pressed && pressed]}>
+          <Icon name={{ ios: 'xmark.circle.fill', android: 'cancel', web: 'cancel' }} color={colors.secondary} size={18} />
         </Pressable>
       )}
     </View>
@@ -40,15 +42,16 @@ export function SearchField({ value, onChange }: Props) {
 }
 
 const styles = StyleSheet.create({
-  row: {
+  field: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginHorizontal: 8,
-    marginTop: 8,
-    borderWidth: 1,
-    borderColor: '#ccc',
-    borderRadius: 8,
+    minHeight: target,
+    marginHorizontal: space.lg,
+    marginTop: space.sm,
+    paddingLeft: space.md,
+    borderRadius: radius.md,
   },
-  input: { flex: 1, paddingHorizontal: 12, paddingVertical: 10, fontSize: 16 },
-  clear: { paddingHorizontal: 12, paddingVertical: 10 },
+  input: { flex: 1, alignSelf: 'stretch', paddingHorizontal: space.sm, paddingVertical: space.sm, fontSize: type.body.fontSize },
+  // The whole right end of the field is the target.
+  clear: { width: target, alignSelf: 'stretch', alignItems: 'center', justifyContent: 'center' },
 });
